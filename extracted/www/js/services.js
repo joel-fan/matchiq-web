@@ -1,0 +1,159 @@
+
+// MATCHIQ – Services Supabase et publicités
+(function () {
+  const C = window.MQ_CONFIG || {};
+  const S = C.supabase || {};
+
+  let client = null;
+
+  // Connexion à Supabase
+  if (
+    S.url &&
+    S.anonKey &&
+    window.supabase &&
+    window.supabase.createClient
+  ) {
+    try {
+      client = window.supabase.createClient(
+        S.url,
+        S.anonKey
+      );
+    } catch (e) {
+      console.error("MATCHIQ Supabase:", e);
+    }
+  }
+
+  const cloudOn = !!client;
+
+  window.MQ = {
+    ads: {
+      enabled: false,
+      init: async () => false,
+      showBanner: async () => false,
+      hideBanner: async () => {},
+      showInterstitial: async () => false,
+      showRewarded: async () => false
+    },
+
+    cloud: {
+      enabled: cloudOn,
+
+      // Inscription par e-mail
+      async signUp(email, password, pseudo, country) {
+        if (!client) {
+          return { error: "Supabase n'est pas configuré." };
+        }
+
+        const { data, error } = await client.auth.signUp({
+          email,
+          password,
+          options: {
+            data: {
+              name: pseudo || "Joueur",
+              country: country || null
+            }
+          }
+        });
+
+        return { data, error };
+      },
+
+      // Connexion par e-mail
+      async signIn(email, password) {
+        if (!client) {
+          return { error: "Supabase n'est pas configuré." };
+        }
+
+        const { data, error } =
+          await client.auth.signInWithPassword({
+            email,
+            password
+          });
+
+        return { data, error };
+      },
+
+      // Déconnexion
+      async signOut() {
+        if (!client) return { error: "Supabase indisponible." };
+        return await client.auth.signOut();
+      },
+
+      // Récupérer le joueur connecté
+      async getUser() {
+        if (!client) return null;
+
+        const { data, error } = await client.auth.getUser();
+        if (error) return null;
+
+        return data.user;
+      },
+
+      // Récupérer son profil
+      async getProfile() {
+        if (!client) return { data: null, error: "Supabase indisponible." };
+
+        const user = await this.getUser();
+        if (!user) return { data: null, error: "Non connecté." };
+
+        return await client
+          .from("profiles")
+          .select("*")
+          .eq("id", user.id)
+          .maybeSingle();
+      },
+
+      // Modifier son profil
+      async updateProfile(changes) {
+        if (!client) return { error: "Supabase indisponible." };
+
+        const user = await this.getUser();
+        if (!user) return { error: "Non connecté." };
+
+        return await client
+          .from("profiles")
+          .update({
+            ...changes,
+            updated_at: new Date().toISOString()
+          })
+          .eq("id", user.id);
+      },
+
+      // Lire le classement mondial
+      async getLeaderboard(scope) {
+        if (!client) return [];
+
+        const { data, error } = await client
+          .from("leaderboard_global")
+          .select("*")
+          .limit(50);
+
+        if (error) {
+          console.error("Classement:", error);
+          return [];
+        }
+
+        return data || [];
+      },
+
+      // Les scores seront activés après la création
+      // de la fonction serveur anti-triche.
+      async submitResult(result) {
+        return false;
+      },
+
+      // Google sera activé après la configuration
+      // des liens Android et du fournisseur Google.
+      async signInGoogle() {
+        return {
+          error: "Connexion Google pas encore configurée."
+        };
+      }
+    }
+  };
+
+  console.log(
+    "MATCHIQ :",
+    cloudOn ? "Supabase prêt" : "Mode hors ligne"
+  );
+})();

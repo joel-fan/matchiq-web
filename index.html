@@ -1,0 +1,33 @@
+<!DOCTYPE html><html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+<meta name="theme-color" content="#10162b"><title>MATCHIQ – Le défi des allumettes</title>
+<style>
+:root{--bg:#10162b;--c:#1b2547;--t:#f4f1e8;--m:#9aa3c7;--a:#ffb629;--g:#3ddc97;box-sizing:border-box;padding-top:max(env(safe-area-inset-top,0px),var(--safe-area-inset-top,0px));padding-bottom:max(env(safe-area-inset-bottom,0px),var(--safe-area-inset-bottom,0px))}
+@media(prefers-color-scheme:light){:root{--bg:#f3efe4;--c:#fff;--t:#1d2340;--m:#6a7090}}
+html,body{-webkit-tap-highlight-color:transparent;touch-action:manipulation;overscroll-behavior:none;-webkit-user-select:none;user-select:none;margin:0;background:var(--bg);color:var(--t);font:16px system-ui,sans-serif}
+#app{max-width:480px;margin:auto;padding:14px}
+button{font:inherit;font-weight:700;border:0;border-radius:14px;padding:13px 8px;background:var(--c);color:var(--t);box-shadow:0 2px 0 #0004}
+button:active{transform:scale(.97)}
+.big{width:100%;background:linear-gradient(135deg,#ffb629,#ff7a29);color:#241400;font-size:20px;padding:17px;margin:12px 0}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.logo{font-size:44px;font-weight:900;text-align:center;letter-spacing:3px;margin-top:8px}.logo b{color:var(--a);text-shadow:0 0 18px #ffb62988}
+.sub{text-align:center;letter-spacing:3px;color:var(--m);font-size:13px}.tag{text-align:center;color:var(--a);font-size:13px}
+.st{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;text-align:center;font-size:12px;color:var(--m)}.st div{background:var(--c);border-radius:12px;padding:8px 2px}.st b{display:block;font-size:18px;color:var(--t)}
+.bar{display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:8px}.sm{padding:9px 14px}
+.card{background:var(--c);border-radius:16px;padding:12px;margin:10px 0}
+.lv{display:grid;grid-template-columns:repeat(5,1fr);gap:8px}.lv button{padding:10px 0;font-size:14px}.lv .d{background:#2a6b4f;color:#fff}.lv .x{opacity:.35}
+.pg{height:8px;background:#0003;border-radius:5px;overflow:hidden}.pg i{display:block;height:100%;background:var(--g)}
+svg{width:100%;background:var(--c);border-radius:18px}
+.w{stroke:#e8c27a;stroke-width:8;stroke-linecap:round}.gh{stroke:var(--m);stroke-width:8;stroke-linecap:round;stroke-dasharray:2 9;opacity:.3}.on .gh{opacity:.6}
+.sel .w{stroke:#8fe3ff}.hl .w{stroke:#fff}.hl.gh,.gh.hl{stroke:var(--g);opacity:1}.fx{stroke:#8a7a55}
+.pop{animation:pop .3s;transform-box:fill-box;transform-origin:center}@keyframes pop{0%{transform:scale(1.35)}100%{transform:scale(1)}}
+.ov{position:fixed;inset:0;background:#000b;display:flex;align-items:center;justify-content:center;z-index:9;padding:20px}.ov .card{text-align:center;width:100%;max-width:340px}
+.msg{min-height:22px;text-align:center;color:var(--a);font-size:14px;margin:6px 0}
+input,select{-webkit-user-select:text;user-select:text;font:inherit;padding:10px;border-radius:10px;border:1px solid var(--m);background:var(--bg);color:var(--t);width:100%;box-sizing:border-box;margin:4px 0}
+.av button{font-size:24px;padding:8px 10px;margin:2px}.bd{opacity:.35}.bd.u{opacity:1}
+</style></head><body><div id="app"></div>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script src="js/config.js"></script>
+<script src="js/services.js"></script>
+<script src="js/engine.js"></script>
+<script src="js/levels.js"></script>
+<script src="js/app.js"></script></body></html>

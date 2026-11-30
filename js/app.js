@@ -1,0 +1,186 @@
+// ===== Sauvegarde =====
+const DEF={name:'Joueur',country:'Togo',av:'🔥',pts:50,done:{},tries:0,streak:0,last:'',daily:{},chrono:{},vib:1};
+let P;try{P={...DEF,...JSON.parse(localStorage.getItem('mq')||'{}')}}catch(e){P={...DEF}}
+const sv=()=>{try{localStorage.setItem('mq',JSON.stringify(P))}catch(e){}};
+const $=s=>document.querySelector(s),app=$('#app');let cur=null,sel=null,tm=null,hl=[],msg='';
+const nextLv=()=>{for(let n=1;n<=300;n++)if(!P.done[n])return n;return 300};
+const stars=()=>Object.values(P.done).reduce((a,b)=>a+b,0),nd=()=>Object.keys(P.done).length;
+let atHome=0;const nav=()=>{clearInterval(tm);cur=null;sel=null;hl=[];msg='';atHome=0};
+const mk=(seed,k,po)=>{for(let i=0;i<50;i++){const t=gen(seed+i*977,k,po);if(t)return t}return 0};
+// ===== Écrans =====
+function home(){nav();atHome=1;const n=nextLv();app.innerHTML=`<div class=logo>MATCH<b>IQ</b></div><div class=sub>LE DÉFI DES ALLUMETTES</div><p class=tag>« 1 ALLUMETTE. 1 DÉFI. À TOI DE JOUER ! »</p>
+<div class=st><div><b>${n}</b>Niveau</div><div><b>${P.pts}</b>Points</div><div><b>${nd()}</b>Terminés</div><div><b>${stars()}★</b>Étoiles</div></div>
+<div class=pg style="margin:10px 0"><i style="width:${nd()/3}%"></i></div>
+<button class=big onclick="play(${n})">▶ JOUER · Niveau ${n}</button>
+<div class=grid><button onclick=levels()>🗺 NIVEAUX</button><button onclick=daily()>📅 DÉFI DU JOUR</button><button onclick=chronoMenu()>⏱ CHRONO</button><button onclick=board()>🏆 CLASSEMENT</button><button onclick=profile()>${P.av} PROFIL</button><button onclick=rewards()>🎖 RÉCOMPENSES</button><button onclick=settings() style="grid-column:span 2">⚙ PARAMÈTRES</button></div>`}
+function head(t){return`<div class=bar><button class=sm onclick=home()>←</button><b>${t}</b><span></span></div>`}
+function levels(w=Math.min(4,(nextLv()-1)/60|0)){nav();let h=head('Niveaux')+`<div class=grid style="grid-template-columns:repeat(5,1fr);gap:4px;margin-bottom:10px">${WN.map((x,i)=>`<button class=sm style="padding:8px 0;${i==w?'background:var(--a);color:#241400':''}" onclick=levels(${i})>M${i+1}</button>`).join('')}</div><div class=card><b>Monde ${w+1} : ${WN[w]}</b><br><small>${KS[w]} déplacement(s) · niveaux ${w*60+1}-${w*60+60}</small></div><div class=lv>`;
+for(let i=1;i<=60;i++){const n=w*60+i,d=P.done[n];h+=`<button class="${d?'d':n>nextLv()?'x':''}" ${n>nextLv()?'disabled':''} onclick=play(${n})>${n}${d?'<br>'+'★'.repeat(d):''}</button>`}app.innerHTML=h+'</div>'}
+function start(o){nav();cur={hints:0,used:0,hist:[],over:0,...o};cur.s0=cur.s;draw()}
+function play(n){const c=cfg(n);P.tries++;sv();start({n,mode:'l',k:c.k,s:(window.MQ_LEVELS&&MQ_LEVELS[n-1])||mk(n*7919+13,c.k,c.po),title:`Niveau ${n} · ${WN[c.w]}`})}
+const dkey=()=>new Date().toISOString().slice(0,10);
+function daily(){nav();const k=dkey(),d=P.daily[k];let seed=0;for(const ch of k)seed=seed*31+ch.charCodeAt(0);
+const left=86400000-Date.now()%86400000,hh=Math.floor(left/36e5),mm=Math.floor(left%36e5/6e4);
+app.innerHTML=head('Défi du jour')+`<div class=card>Série : <b>🔥 ${P.streak} jour(s)</b><br>Prochain défi dans <b>${hh} h ${mm} min</b> <small>(heure UTC)</small></div>
+<button class=big onclick="startDaily(${seed})">${d?'Rejouer le défi ('+'★'.repeat(d)+')':'Relever le défi'}</button>
+<div class=card><b>Historique</b><br>${Object.keys(P.daily).sort().reverse().slice(0,7).map(x=>`${x} : ${'★'.repeat(P.daily[x])}`).join('<br>')||'<small>Aucun défi terminé.</small>'}</div>`}
+function startDaily(seed){start({mode:'d',k:2,key:dkey(),s:mk(seed,2,false),title:'Défi du jour'})}
+function chronoMenu(){nav();app.innerHTML=head('Mode chrono')+`<div class=card>Résous un maximum d'énigmes avant la fin du temps. Facultatif !</div><div class=grid style="grid-template-columns:1fr 1fr 1fr">${[30,60,120].map(s=>`<button onclick=startChrono(${s})>${s} s<br><small>Record : ${P.chrono[s]||0}</small></button>`).join('')}</div>`}
+function startChrono(sec){start({mode:'c',k:1,score:0,sec,end:Date.now()+sec*1e3,title:'Chrono '+sec+' s',s:newC()});tm=setInterval(()=>{const l=Math.ceil((cur.end-Date.now())/1e3);if(l<=0){endChrono();return}const e=$('#tm');if(e)e.textContent='⏱ '+l+' s'},250)}
+const newC=()=>mk(Math.random()*1e9|0,1,Math.random()<.5);
+function endChrono(){clearInterval(tm);const c=cur,b=P.chrono[c.sec]||0;if(c.score>b)P.chrono[c.sec]=c.score;P.pts+=c.score*5;sv();cur=null;
+app.innerHTML=head('Temps écoulé !')+`<div class=card style="text-align:center"><div style="font-size:44px">${c.score}</div>énigme(s) résolue(s)<br>+${c.score*5} points${c.score>b?'<br>🏅 Nouveau record !':''}</div><button class=big onclick=startChrono(${c.sec})>Rejouer</button>`}
+// ===== Plateau =====
+function stick(i,on){const[a,b,c,d]=SL[i],cl=[sel==i?'sel':'',hl.includes(i)?'hl':'',cur.last==i?'pop':''].join(' ');
+return on?`<g class="${cl}" onclick="tap(${i})"><line x1=${a+2} y1=${b+3} x2=${c+2} y2=${d+3} stroke="#0005" stroke-width=8 stroke-linecap=round /><line class=w x1=${a} y1=${b} x2=${c} y2=${d} /><circle cx=${a} cy=${b} r=6.5 fill="#e5483b" /><line x1=${a} y1=${b} x2=${c} y2=${d} stroke=transparent stroke-width=26 /></g>`
+:`<g class="${sel!=null?'on':''}" onclick="tap(${i})"><line class="gh ${hl.includes(i)?'hl':''}" x1=${a} y1=${b} x2=${c} y2=${d} /><line x1=${a} y1=${b} x2=${c} y2=${d} stroke=transparent stroke-width=26 /></g>`}
+function draw(){const c=cur;let s='';for(let i=0;i<23;i++)s+=stick(i,c.s>>i&1);
+s+=`<line class="w fx" x1=256 y1=53 x2=304 y2=53 /><line class="w fx" x1=256 y1=77 x2=304 y2=77 />`;
+app.innerHTML=`<div class=bar><button class=sm onclick=${c.mode=='c'?'endChrono()':c.mode=='d'?'daily()':'levels()'}>←</button><b>${c.title}</b><span id=tm>${c.mode=='c'?'⏱ '+Math.max(0,Math.ceil((c.end-Date.now())/1e3))+' s':''}</span></div>
+<div class=bar><span>Déplacements : <b>${c.used}/${c.k}</b></span>${c.mode=='c'?`<span>Score : <b>${c.score}</b></span>`:`<span>💡 Indices : ${c.hints}</span>`}</div>
+<svg viewBox="0 0 400 130">${s}</svg><div class=msg>${msg||'Touche une allumette, puis une place libre.'}</div>
+<div class=grid style="grid-template-columns:repeat(3,1fr)"><button onclick=undo()>↶ Annuler</button><button onclick=reset()>⟲ Reset</button>${c.mode=='c'?'<button onclick=skip()>⏭ Passer</button>':'<button onclick=hint()>💡 Indice (10)</button>'}</div>`}
+function say(m){msg=m;draw()}
+function tap(i){const c=cur;if(!c||c.over)return;const on=c.s>>i&1;hl=[];
+if(on){sel=sel==i?null:i;msg='';return draw()}if(sel==null)return;
+if(c.used>=c.k){return say('Plus de déplacements : annule ou recommence.')}
+c.hist.push(c.s);c.s^=(1<<sel)|(1<<i);c.used++;c.last=i;sel=null;msg='';if(P.vib&&navigator.vibrate)try{navigator.vibrate(15)}catch(e){}
+if(ok(c.s))return win();if(c.used>=c.k)msg='Ce n\'est pas égal… annule un coup ou recommence.';draw()}
+function undo(){const c=cur;if(!c.hist.length)return;c.s=c.hist.pop();c.used--;sel=null;hl=[];c.last=-1;say('')}
+function reset(){cur.s=cur.s0;cur.used=0;cur.hist=[];sel=null;hl=[];cur.last=-1;say('')}
+function skip(){cur.s=newC();cur.used=0;cur.hist=[];draw()}
+const where=i=>i<7?'le 1er nombre':i<9?'le signe':i<16?'le 2e nombre':'le résultat';
+function hint(){const c=cur;if(c.over)return;const p=solve(c.s,c.k-c.used);if(!p)return say('Aucune solution depuis cette position : annule un coup.');
+if(c.hints<3){if(P.pts<10)return say('Pas assez de points (10 requis).');P.pts-=10;sv();c.hints++}const[i,j]=p[0],h=c.hints;hl=[];sel=null;
+if(h==1)msg='Indice 1 : regarde '+where(i)+'.';else if(h==2){hl=[i];msg='Indice 2 : cette allumette doit bouger.'}else{hl=[i,j];msg='Indice 3 : déplace la blanche vers la zone verte.'}draw()}
+function win(){const c=cur;c.over=1;draw();if(c.mode=='c'){c.score++;setTimeout(()=>{if(cur!==c)return;c.s=newC();c.used=0;c.hist=[];c.over=0;c.last=-1;draw()},350);return}
+const st=Math.max(1,3-c.hints);let gain=0,key=c.mode=='d'?null:c.n,old=key?P.done[key]||0:P.daily[c.key]||0;
+if(st>old)gain=(st-old)*10;if(key)P.done[key]=Math.max(old,st);else{P.daily[c.key]=Math.max(old,st);if(!old){gain+=30;const y=new Date(Date.now()-864e5).toISOString().slice(0,10);P.streak=P.last==y?P.streak+1:1;P.last=c.key}}
+P.pts+=gain;sv();const nx=key&&key<300?`<button class=big onclick="play(${key+1})">Niveau suivant ▶</button>`:'';
+const o=document.createElement('div');o.className='ov';o.innerHTML=`<div class=card><div style="font-size:42px">🎉</div><h2 style="margin:4px">Bravo !</h2><div style="font-size:34px;color:var(--a)">${'★'.repeat(st)}${'☆'.repeat(3-st)}</div><p>+${gain} points</p>${nx}<button style="width:100%" onclick="${key?'levels()':'daily()'}">${key?'Niveaux':'Défi du jour'}</button></div>`;document.body.appendChild(o);o.querySelectorAll('button').forEach(b=>b.addEventListener('click',()=>o.remove()))}
+// ===== Profil, récompenses, classement, paramètres =====
+const COUNTRIES=['Togo','Bénin','Côte d\'Ivoire','Sénégal','Cameroun','Nigeria','Ghana','France','Autre'];
+function profile(){
+  nav();
+  app.innerHTML=head('Profil')+`
+  <div class="card">
+    <div style="font-size:48px;text-align:center">${P.av}</div>
+    <input id="nm" value="${P.name.replace(/"/g,'')}" maxlength="16"
+      onchange="P.name=this.value||'Joueur';sv()">
+    <select onchange="P.country=this.value;sv()">
+      ${COUNTRIES.map(c=>`<option ${c==P.country?'selected':''}>${c}</option>`).join('')}
+    </select>
+    <div class="av" style="text-align:center">
+      ${['🔥','🧠','⭐','🦁','🐯','🚀','🎯','👑'].map(a=>`<button onclick="P.av='${a}';sv();profile()">${a}</button>`).join('')}
+    </div>
+    <button onclick="account()">👤 COMPTE EN LIGNE</button>
+  </div>
+  <div class="card">
+    Points : <b>${P.pts}</b><br>
+    Niveaux réussis : <b>${nd()}</b><br>
+    Étoiles : <b>${stars()}</b><br>
+    Taux de réussite : <b>${P.tries?Math.round(100*nd()/P.tries):0}%</b>
+  </div>`;
+}
+const BADGES=[
+  ['Premier pas','1 niveau',()=>nd()>=1],
+  ['Débutant','10 niveaux',()=>nd()>=10],
+  ['Explorateur','50 niveaux',()=>nd()>=50],
+  ['Maître','100 niveaux',()=>nd()>=100],
+  ['Étoilé','30 étoiles',()=>stars()>=30],
+  ['Constellation','100 étoiles',()=>stars()>=100],
+  ['Série de 3','3 jours de défi',()=>P.streak>=3],
+  ['Série de 7','7 jours de défi',()=>P.streak>=7],
+  ['Éclair','5 énigmes en chrono',()=>Math.max(0,...Object.values(P.chrono))>=5]
+];
+function rewards(){nav();app.innerHTML=head('Récompenses')+BADGES.map(b=>`<div class="card bd ${b[2]()?'u':''}">${b[2]()?'🏅':'🔒'} <b>${b[0]}</b> · <small>${b[1]}</small></div>`).join('')}
+function board(){nav();app.innerHTML=head('Classement')+`<div class=card>#1 ${P.av} <b>${P.name}</b> · ${P.country}<br>${P.pts} points · ${stars()}★</div><div class=card><small>Les classements mondial, par pays, quotidien et hebdomadaire exigent un serveur (Supabase/Firebase) avec validation des scores. Il n'est pas connecté à cette version : seul ton score local est affiché.</small></div>`}
+let rs=0;function settings(){nav();rs=0;app.innerHTML=head('Paramètres')+`<div class=card><label><input type=checkbox style="width:auto" ${P.vib?'checked':''} onchange="P.vib=this.checked?1:0;sv()"> Vibrations</label></div><div class=card><small>Mode sans pression : pas de limite de temps hors chrono ; annuler et recommencer sont toujours possibles.</small></div><button id=rb style="width:100%" onclick=resetAll()>Réinitialiser la progression</button>`}
+function resetAll(){if(!rs){rs=1;$('#rb').textContent='Touche encore pour confirmer';return}P={...DEF,done:{},daily:{},chrono:{}};sv();home()}
+// ===== Android : bouton retour, sauvegarde en quittant =====
+function back(){const o=document.querySelector('.ov');if(o){o.remove();return}
+if(atHome){const A=window.Capacitor&&Capacitor.Plugins&&Capacitor.Plugins.App;if(A&&A.exitApp)A.exitApp();return}
+if(cur&&cur.mode=='c')return endChrono();if(cur&&cur.mode=='d')return daily();if(cur&&cur.mode=='l')return levels();home()}
+try{const A=window.Capacitor&&Capacitor.Plugins&&Capacitor.Plugins.App;if(A&&A.addListener)A.addListener('backButton',back)}catch(e){}
+addEventListener('pagehide',sv);document.addEventListener('visibilitychange',()=>{if(document.hidden)sv()});
+// ===== COMPTE EN LIGNE MATCHIQ =====
+
+async function account(){
+  nav();
+  app.innerHTML=head('Compte MATCHIQ')+`
+    <div class="card">
+      <h3>Créer un compte</h3>
+      <input id="authPseudo" placeholder="Ton pseudo" maxlength="16">
+      <input id="authEmail" type="email" placeholder="Adresse e-mail">
+      <input id="authPassword" type="password" placeholder="Mot de passe (6 caractères minimum)">
+      <button onclick="registerAccount()">Créer mon compte</button>
+    </div>
+    <div class="card">
+      <h3>Déjà inscrit ?</h3>
+      <input id="loginEmail" type="email" placeholder="Adresse e-mail">
+      <input id="loginPassword" type="password" placeholder="Mot de passe">
+      <button onclick="loginAccount()">Se connecter</button>
+    </div>
+    <div class="card">
+      <button onclick="home()">Retour à l'accueil</button>
+      <p id="authMessage"></p>
+    </div>`;
+}
+
+async function registerAccount(){
+  const pseudo=document.getElementById('authPseudo').value.trim();
+  const email=document.getElementById('authEmail').value.trim();
+  const password=document.getElementById('authPassword').value;
+  const msg=document.getElementById('authMessage');
+
+  if(!MQ.cloud.enabled){
+    msg.textContent='Connexion en ligne indisponible. Vérifie la configuration.';
+    return;
+  }
+  if(!pseudo||!email||password.length<6){
+    msg.textContent='Remplis tous les champs. Mot de passe : 6 caractères minimum.';
+    return;
+  }
+
+  msg.textContent='Création du compte...';
+  const r=await MQ.cloud.signUp(email,password,pseudo,P.country);
+  msg.textContent=r.error ? r.error.message :
+    'Compte créé ! Vérifie ta boîte mail pour confirmer ton adresse, puis connecte-toi.';
+}
+
+async function loginAccount(){
+  const email=document.getElementById('loginEmail').value.trim();
+  const password=document.getElementById('loginPassword').value;
+  const msg=document.getElementById('authMessage');
+
+  if(!MQ.cloud.enabled){
+    msg.textContent='Connexion en ligne indisponible. Vérifie la configuration.';
+    return;
+  }
+
+  msg.textContent='Connexion...';
+  const r=await MQ.cloud.signIn(email,password);
+
+  if(r.error){
+    msg.textContent=r.error.message;
+    return;
+  }
+
+  const result=await MQ.cloud.getProfile();
+  const profile=result.data;
+
+  if(profile){
+    P.name=profile.pseudo||P.name;
+    P.av=profile.avatar||P.av;
+    P.country=profile.country||P.country;
+    sv();
+  }
+
+  msg.textContent='Connexion réussie ! Bienvenue sur MATCHIQ.';
+}
+
+async function logoutAccount(){
+  await MQ.cloud.signOut();
+  account();
+}
+home();
