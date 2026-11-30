@@ -12,7 +12,6 @@ permissions:
 
 jobs:
   deploy:
-    if: hashFiles('www.zip') != ''
     runs-on: ubuntu-latest
     steps:
       - name: Checkout
