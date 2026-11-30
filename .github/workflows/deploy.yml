@@ -1,0 +1,35 @@
+name: Deploy MATCHIQ Web
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - 'www.zip'
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  deploy:
+    if: hashFiles('www.zip') != ''
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Extract www.zip
+        run: |
+          unzip -o www.zip -d extracted
+          cp -r extracted/www/. .
+
+      - name: Remove archive
+        run: rm -f www.zip
+
+      - name: Commit extracted files
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -A
+          git commit -m "Extract MATCHIQ web files" || echo "No changes"
+          git push
