@@ -1,3 +1,94 @@
+
+/* ===== MATCHIQ AUDIO ENGINE ===== */
+const MQAudio = (() => {
+  let ctx = null;
+  let musicTimer = null;
+  let musicOn = true;
+  let started = false;
+  let step = 0;
+
+  function init(){
+    if(!ctx){
+      const AudioContext = window.AudioContext || window.webkitAudioContext;
+      if(!AudioContext) return false;
+      ctx = new AudioContext();
+    }
+    if(ctx.state === 'suspended') ctx.resume();
+    started = true;
+    return true;
+  }
+
+  function tone(freq, duration, type='sine', volume=0.08, delay=0){
+    if(!init()) return;
+    const osc = ctx.createOscillator();
+    const gain = ctx.createGain();
+    const now = ctx.currentTime + delay;
+    osc.type = type;
+    osc.frequency.setValueAtTime(freq, now);
+    gain.gain.setValueAtTime(0.0001, now);
+    gain.gain.exponentialRampToValueAtTime(volume, now + 0.02);
+    gain.gain.exponentialRampToValueAtTime(0.0001, now + duration);
+    osc.connect(gain);
+    gain.connect(ctx.destination);
+    osc.start(now);
+    osc.stop(now + duration + 0.03);
+  }
+
+  function startMusic(){
+    if(!musicOn || musicTimer || !init()) return;
+    const notes = [261.63,329.63,392,329.63,293.66,349.23,392,349.23];
+    musicTimer = setInterval(() => {
+      if(!musicOn || !ctx) return;
+      tone(notes[step % notes.length], 1.1, 'sine', 0.018);
+      step++;
+    }, 1100);
+  }
+
+  function stopMusic(){
+    if(musicTimer){
+      clearInterval(musicTimer);
+      musicTimer = null;
+    }
+  }
+
+  function toggle(){
+    musicOn = !musicOn;
+    if(musicOn) startMusic();
+    else stopMusic();
+    return musicOn;
+  }
+
+  function play(name){
+    if(!init()) return;
+
+    if(name === 'select'){
+      tone(620,0.09,'sine',0.045);
+    } else if(name === 'move'){
+      tone(440,0.10,'triangle',0.055);
+      tone(660,0.10,'triangle',0.035,0.07);
+    } else if(name === 'hint'){
+      tone(523,0.16,'sine',0.06);
+      tone(784,0.22,'sine',0.05,0.14);
+    } else if(name === 'win'){
+      [523,659,784,1047].forEach((f,i)=>tone(f,0.35,'sine',0.07,i*0.13));
+    } else if(name === 'lose'){
+      [392,330,262].forEach((f,i)=>tone(f,0.28,'triangle',0.055,i*0.18));
+    }
+  }
+
+  function unlock(){
+    if(!init()) return;
+    if(musicOn) startMusic();
+  }
+
+  return {play,toggle,unlock,startMusic,stopMusic};
+})();
+
+document.addEventListener('pointerdown', function(){
+  MQAudio.unlock();
+}, {once:true});
+/* ===== END MATCHIQ AUDIO ENGINE ===== */
+
 // ===== Sauvegarde =====
 const DEF={name:'Joueur',country:'Togo',av:'🔥',pts:50,done:{},tries:0,streak:0,last:'',daily:{},chrono:{},vib:1};
 let P;try{P={...DEF,...JSON.parse(localStorage.getItem('mq')||'{}')}}catch(e){P={...DEF}}
@@ -8,7 +99,9 @@ const stars=()=>Object.values(P.done).reduce((a,b)=>a+b,0),nd=()=>Object.keys(P.
 let atHome=0;const nav=()=>{clearInterval(tm);cur=null;sel=null;hl=[];msg='';atHome=0};
 const mk=(seed,k,po)=>{for(let i=0;i<50;i++){const t=gen(seed+i*977,k,po);if(t)return t}return 0};
 // ===== Écrans =====
+
 function home(){nav();atHome=1;const n=nextLv();app.innerHTML=`<div class=logo>MATCH<b>IQ</b></div><div class=sub>LE DÉFI DES ALLUMETTES</div><p class=tag>« 1 ALLUMETTE. 1 DÉFI. À TOI DE JOUER ! »</p>
+<button class=sm id=mqMusicToggle onclick="this.innerText=MQAudio.toggle()?'🔊 MUSIQUE ACTIVÉE':'🔇 MUSIQUE COUPÉE'">🔊 MUSIQUE ACTIVÉE</button>
 <div class=st><div><b>${n}</b>Niveau</div><div><b>${P.pts}</b>Points</div><div><b>${nd()}</b>Terminés</div><div><b>${stars()}★</b>Étoiles</div></div>
 <div class=pg style="margin:10px 0"><i style="width:${nd()/3}%"></i></div>
 <button class=big onclick="play(${n})">▶ JOUER · Niveau ${n}</button>
@@ -36,7 +129,7 @@ function startDaily(seed){start({mode:'d',k:2,key:dkey(),s:mk(seed,2,false),titl
 function chronoMenu(){nav();app.innerHTML=head('Mode chrono')+`<div class=card>Résous un maximum d'énigmes avant la fin du temps. Facultatif !</div><div class=grid style="grid-template-columns:1fr 1fr 1fr">${[30,60,120].map(s=>`<button onclick=startChrono(${s})>${s} s<br><small>Record : ${P.chrono[s]||0}</small></button>`).join('')}</div>`}
 function startChrono(sec){start({mode:'c',k:1,score:0,sec,end:Date.now()+sec*1e3,title:'Chrono '+sec+' s',s:newC()});tm=setInterval(()=>{const l=Math.ceil((cur.end-Date.now())/1e3);if(l<=0){endChrono();return}const e=$('#tm');if(e)e.textContent='⏱ '+l+' s'},250)}
 const newC=()=>mk(Math.random()*1e9|0,1,Math.random()<.5);
-function endChrono(){clearInterval(tm);const c=cur,b=P.chrono[c.sec]||0;if(c.score>b)P.chrono[c.sec]=c.score;P.pts+=c.score*5;sv();cur=null;
+function endChrono(){MQAudio.play('lose');clearInterval(tm);const c=cur,b=P.chrono[c.sec]||0;if(c.score>b)P.chrono[c.sec]=c.score;P.pts+=c.score*5;sv();cur=null;
 app.innerHTML=head('Temps écoulé !')+`<div class=card style="text-align:center"><div style="font-size:44px">${c.score}</div>énigme(s) résolue(s)<br>+${c.score*5} points${c.score>b?'<br>🏅 Nouveau record !':''}</div><button class=big onclick=startChrono(${c.sec})>Rejouer</button>`}
 // ===== Plateau =====
 function stick(i,on){const[a,b,c,d]=SL[i],cl=[sel==i?'sel':'',hl.includes(i)?'hl':'',cur.last==i?'pop':''].join(' ');
@@ -49,19 +142,84 @@ app.innerHTML=`<div class=bar><button class=sm onclick=${c.mode=='c'?'endChrono(
 <svg viewBox="0 0 400 130">${s}</svg><div class=msg>${msg||'Touche une allumette, puis une place libre.'}</div>
 <div class=grid style="grid-template-columns:repeat(3,1fr)"><button onclick=undo()>↶ Annuler</button><button onclick=reset()>⟲ Reset</button>${c.mode=='c'?'<button onclick=skip()>⏭ Passer</button>':'<button onclick=hint()>💡 Indice (10)</button>'}</div>`}
 function say(m){msg=m;draw()}
-function tap(i){const c=cur;if(!c||c.over)return;const on=c.s>>i&1;hl=[];
-if(on){sel=sel==i?null:i;msg='';return draw()}if(sel==null)return;
-if(c.used>=c.k){return say('Plus de déplacements : annule ou recommence.')}
-c.hist.push(c.s);c.s^=(1<<sel)|(1<<i);c.used++;c.last=i;sel=null;msg='';if(P.vib&&navigator.vibrate)try{navigator.vibrate(15)}catch(e){}
-if(ok(c.s))return win();if(c.used>=c.k)msg='Ce n\'est pas égal… annule un coup ou recommence.';draw()}
+
+function tap(i){
+  const c=cur;
+  if(!c||c.over)return;
+  const on=c.s>>i&1;
+  hl=[];
+
+  if(on){
+    sel=sel==i?null:i;
+    msg='';
+    MQAudio.play('select');
+    return draw();
+  }
+
+  if(sel==null)return;
+
+  if(c.used>=c.k){
+    return say('Plus de déplacements : annule ou recommence.');
+  }
+
+  c.hist.push(c.s);
+  c.s^=(1<<sel)|(1<<i);
+  c.used++;
+  c.last=i;
+  sel=null;
+  msg='';
+
+  MQAudio.play('move');
+
+  if(P.vib&&navigator.vibrate)
+    try{navigator.vibrate(15)}catch(e){}
+
+  if(ok(c.s))return win();
+
+  if(c.used>=c.k)
+    msg='Ce n\'est pas égal… annule un coup ou recommence.';
+
+  draw();
+}
+
 function undo(){const c=cur;if(!c.hist.length)return;c.s=c.hist.pop();c.used--;sel=null;hl=[];c.last=-1;say('')}
 function reset(){cur.s=cur.s0;cur.used=0;cur.hist=[];sel=null;hl=[];cur.last=-1;say('')}
 function skip(){cur.s=newC();cur.used=0;cur.hist=[];draw()}
 const where=i=>i<7?'le 1er nombre':i<9?'le signe':i<16?'le 2e nombre':'le résultat';
-function hint(){const c=cur;if(c.over)return;const p=solve(c.s,c.k-c.used);if(!p)return say('Aucune solution depuis cette position : annule un coup.');
-if(c.hints<3){if(P.pts<10)return say('Pas assez de points (10 requis).');P.pts-=10;sv();c.hints++}const[i,j]=p[0],h=c.hints;hl=[];sel=null;
-if(h==1)msg='Indice 1 : regarde '+where(i)+'.';else if(h==2){hl=[i];msg='Indice 2 : cette allumette doit bouger.'}else{hl=[i,j];msg='Indice 3 : déplace la blanche vers la zone verte.'}draw()}
-function win(){const c=cur;c.over=1;draw();if(c.mode=='c'){c.score++;setTimeout(()=>{if(cur!==c)return;c.s=newC();c.used=0;c.hist=[];c.over=0;c.last=-1;draw()},350);return}
+
+function hint(){
+  const c=cur;
+  if(c.over)return;
+
+  const p=solve(c.s,c.k-c.used);
+  if(!p)return say('Aucune solution depuis cette position : annule un coup.');
+
+  if(c.hints<3){
+    if(P.pts<10)return say('Pas assez de points (10 requis).');
+    P.pts-=10;
+    sv();
+    c.hints++;
+  }
+
+  const[i,j]=p[0],h=c.hints;
+  hl=[];
+  sel=null;
+
+  MQAudio.play('hint');
+
+  if(h==1)msg='Indice 1 : regarde '+where(i)+'.';
+  else if(h==2){
+    hl=[i];
+    msg='Indice 2 : cette allumette doit bouger.';
+  }else{
+    hl=[i,j];
+    msg='Indice 3 : déplace la blanche vers la zone verte.';
+  }
+
+  draw();
+}
+
+function win(){const c=cur;c.over=1;MQAudio.play('win');draw();if(c.mode=='c'){c.score++;setTimeout(()=>{if(cur!==c)return;c.s=newC();c.used=0;c.hist=[];c.over=0;c.last=-1;draw()},350);return}
 const st=Math.max(1,3-c.hints);let gain=0,key=c.mode=='d'?null:c.n,old=key?P.done[key]||0:P.daily[c.key]||0;
 if(st>old)gain=(st-old)*10;if(key)P.done[key]=Math.max(old,st);else{P.daily[c.key]=Math.max(old,st);if(!old){gain+=30;const y=new Date(Date.now()-864e5).toISOString().slice(0,10);P.streak=P.last==y?P.streak+1:1;P.last=c.key}}
 P.pts+=gain;sv();const nx=key&&key<300?`<button class=big onclick="play(${key+1})">Niveau suivant ▶</button>`:'';
