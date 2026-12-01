@@ -6,6 +6,7 @@ const MQAudio = (() => {
   let musicOn = true;
   let started = false;
   let step = 0;
+let musicVolume = Number(localStorage.getItem('mq_music_volume') ?? 0.65);
 
   function init(){
     if(!ctx){
@@ -39,7 +40,7 @@ const MQAudio = (() => {
     const notes = [261.63,329.63,392,329.63,293.66,349.23,392,349.23];
     musicTimer = setInterval(() => {
       if(!musicOn || !ctx) return;
-      tone(notes[step % notes.length], 1.1, 'sine', 0.018);
+      tone(notes[step % notes.length], 1.1, 'sine', 0.018 * musicVolume);
       step++;
     }, 1100);
   }
@@ -81,7 +82,16 @@ const MQAudio = (() => {
     if(musicOn) startMusic();
   }
 
-  return {play,toggle,unlock,startMusic,stopMusic};
+ function setVolume(value){
+  musicVolume = Math.max(0, Math.min(1, Number(value) / 100));
+  localStorage.setItem('mq_music_volume', musicVolume);
+}
+
+function getVolume(){
+  return Math.round(musicVolume * 100);
+}
+
+return {play,toggle,unlock,startMusic,stopMusic,setVolume,getVolume};
 })();
 
 document.addEventListener('pointerdown', function(){
@@ -261,7 +271,47 @@ const BADGES=[
 ];
 function rewards(){nav();app.innerHTML=head('Récompenses')+BADGES.map(b=>`<div class="card bd ${b[2]()?'u':''}">${b[2]()?'🏅':'🔒'} <b>${b[0]}</b> · <small>${b[1]}</small></div>`).join('')}
 function board(){nav();app.innerHTML=head('Classement')+`<div class=card>#1 ${P.av} <b>${P.name}</b> · ${P.country}<br>${P.pts} points · ${stars()}★</div><div class=card><small>Les classements mondial, par pays, quotidien et hebdomadaire exigent un serveur (Supabase/Firebase) avec validation des scores. Il n'est pas connecté à cette version : seul ton score local est affiché.</small></div>`}
-let rs=0;function settings(){nav();rs=0;app.innerHTML=head('Paramètres')+`<div class=card><label><input type=checkbox style="width:auto" ${P.vib?'checked':''} onchange="P.vib=this.checked?1:0;sv()"> Vibrations</label></div><div class=card><small>Mode sans pression : pas de limite de temps hors chrono ; annuler et recommencer sont toujours possibles.</small></div><button id=rb style="width:100%" onclick=resetAll()>Réinitialiser la progression</button>`}
+let rs=0;function settings(){
+  nav();
+  rs=0;
+  const volume=MQAudio.getVolume();
+
+  app.innerHTML=head('Paramètres')+`
+  <div class=card>
+    <h3>🔊 Son et musique</h3>
+    <label>
+      <input type=checkbox style="width:auto"
+        ${volume>0?'checked':''}
+        onchange="MQAudio.toggle();settings()">
+      Musique activée
+    </label>
+
+    <div style="margin-top:18px">
+      <div style="display:flex;justify-content:space-between">
+        <b>Volume</b>
+        <b id=mqVolumeValue>${volume}%</b>
+      </div>
+      <input type=range min=0 max=100 value=${volume}
+        style="width:100%;margin-top:12px"
+        oninput="MQAudio.setVolume(this.value);document.getElementById('mqVolumeValue').innerText=this.value+'%'">
+    </div>
+  </div>
+
+  <div class=card>
+    <label>
+      <input type=checkbox style="width:auto"
+        ${P.vib?'checked':''}
+        onchange="P.vib=this.checked?1:0;sv()">
+      Vibrations
+    </label>
+  </div>
+
+  <div class=card>
+    <small>Mode sans pression : pas de limite de temps hors chrono ; annuler et recommencer sont toujours possibles.</small>
+  </div>
+
+  <button id=rb style="width:100%" onclick=resetAll()>Réinitialiser la progression</button>`;
+}
 function resetAll(){if(!rs){rs=1;$('#rb').textContent='Touche encore pour confirmer';return}P={...DEF,done:{},daily:{},chrono:{}};sv();home()}
 // ===== Android : bouton retour, sauvegarde en quittant =====
 function back(){const o=document.querySelector('.ov');if(o){o.remove();return}
