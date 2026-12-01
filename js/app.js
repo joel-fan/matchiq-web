@@ -13,7 +13,15 @@ function home(){nav();atHome=1;const n=nextLv();app.innerHTML=`<div class=logo>M
 <div class=pg style="margin:10px 0"><i style="width:${nd()/3}%"></i></div>
 <button class=big onclick="play(${n})">▶ JOUER · Niveau ${n}</button>
 <div class=grid><button onclick=levels()>🗺 NIVEAUX</button><button onclick=daily()>📅 DÉFI DU JOUR</button><button onclick=chronoMenu()>⏱ CHRONO</button><button onclick=board()>🏆 CLASSEMENT</button><button onclick=profile()>${P.av} PROFIL</button><button onclick=rewards()>🎖 RÉCOMPENSES</button><button onclick=settings() style="grid-column:span 2">⚙ PARAMÈTRES</button></div>`}
-function head(t){return`<div class=bar><button class=sm onclick=home()>←</button><b>${t}</b><span></span></div>`}
+
+function head(t){
+  const hideBack = ['Créer mon compte','Connexion','Mode invité'].includes(t);
+  return `<div class=bar>
+    ${hideBack?'':'<button class=sm onclick=home()>←</button>'}
+    <b>${t}</b><span></span>
+  </div>`;
+}
+
 function levels(w=Math.min(4,(nextLv()-1)/60|0)){nav();let h=head('Niveaux')+`<div class=grid style="grid-template-columns:repeat(5,1fr);gap:4px;margin-bottom:10px">${WN.map((x,i)=>`<button class=sm style="padding:8px 0;${i==w?'background:var(--a);color:#241400':''}" onclick=levels(${i})>M${i+1}</button>`).join('')}</div><div class=card><b>Monde ${w+1} : ${WN[w]}</b><br><small>${KS[w]} déplacement(s) · niveaux ${w*60+1}-${w*60+60}</small></div><div class=lv>`;
 for(let i=1;i<=60;i++){const n=w*60+i,d=P.done[n];h+=`<button class="${d?'d':n>nextLv()?'x':''}" ${n>nextLv()?'disabled':''} onclick=play(${n})>${n}${d?'<br>'+'★'.repeat(d):''}</button>`}app.innerHTML=h+'</div>'}
 function start(o){nav();cur={hints:0,used:0,hist:[],over:0,...o};cur.s0=cur.s;draw()}
