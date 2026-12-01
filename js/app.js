@@ -146,9 +146,11 @@ function togglePassword(id,btn){
   btn.textContent=field.type==='password'?'👁️':'🙈';
 }
 
+
 function registerForm(){
   nav();
   app.innerHTML=head('Créer mon compte')+`
+    <button class="welcome-login" onclick="welcome()">← Retour aux choix</button>
     <div class="auth-intro">
       <div class="auth-icon">✨</div>
       <h2>Rejoins MATCHIQ !</h2>
@@ -169,9 +171,11 @@ function registerForm(){
     <button class="welcome-login" onclick="loginForm()">Déjà inscrit ? Se connecter</button>`;
 }
 
+
 function guestForm(){
   nav();
   app.innerHTML=head('Mode invité')+`
+    <button class="welcome-login" onclick="welcome()">← Retour aux choix</button>
     <div class="auth-intro">
       <div class="auth-icon">🎮</div>
       <h2>Jouons sans compte !</h2>
@@ -187,9 +191,11 @@ function guestForm(){
     </div>`;
 }
 
+
 function loginForm(){
   nav();
   app.innerHTML=head('Connexion')+`
+    <button class="welcome-login" onclick="welcome()">← Retour aux choix</button>
     <div class="auth-intro">
       <div class="auth-icon">👋</div>
       <h2>Heureux de te revoir !</h2>
