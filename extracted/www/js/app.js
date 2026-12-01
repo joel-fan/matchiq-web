@@ -103,27 +103,147 @@ if(atHome){const A=window.Capacitor&&Capacitor.Plugins&&Capacitor.Plugins.App;if
 if(cur&&cur.mode=='c')return endChrono();if(cur&&cur.mode=='d')return daily();if(cur&&cur.mode=='l')return levels();home()}
 try{const A=window.Capacitor&&Capacitor.Plugins&&Capacitor.Plugins.App;if(A&&A.addListener)A.addListener('backButton',back)}catch(e){}
 addEventListener('pagehide',sv);document.addEventListener('visibilitychange',()=>{if(document.hidden)sv()});
-// ===== COMPTE EN LIGNE MATCHIQ =====
 
+// ===== ACCUEIL, INSCRIPTION ET CONNEXION MATCHIQ =====
+
+function welcome(){
+  nav();
+  app.innerHTML=`
+    <section class="welcome">
+      <div class="welcome-glow"></div>
+      <div class="logo">MATCH<b>IQ</b></div>
+      <div class="sub">LE DÉFI DES ALLUMETTES</div>
+      <div class="welcome-icon">🔥</div>
+      <h2>Prêt à relever le défi ?</h2>
+      <p class="welcome-text">Teste ta logique, résous 300 niveaux et deviens un véritable maître des allumettes.</p>
+      <div class="welcome-actions">
+        <button class="big" onclick="registerForm()">✨ CRÉER UN COMPTE</button>
+        <button class="welcome-secondary" onclick="guestForm()">🎮 CONTINUER SANS COMPTE</button>
+        <button class="welcome-login" onclick="loginForm()">👤 J'AI DÉJÀ UN COMPTE</button>
+      </div>
+      <div class="welcome-footer">300 NIVEAUX · 5 MONDES · DES DÉFIS À L'INFINI</div>
+    </section>`;
+}
+
+function countryOptions(selected='Togo'){
+  return COUNTRIES.map(c=>
+    `<option value="${c}" ${c===selected?'selected':''}>${c}</option>`
+  ).join('');
+}
+
+function passwordField(id,placeholder){
+  return `
+    <div class="password-wrap">
+      <input id="${id}" type="password" placeholder="${placeholder}" autocomplete="current-password">
+      <button type="button" class="eye-btn" onclick="togglePassword('${id}',this)">👁️</button>
+    </div>`;
+}
+
+function togglePassword(id,btn){
+  const field=document.getElementById(id);
+  if(!field)return;
+  field.type=field.type==='password'?'text':'password';
+  btn.textContent=field.type==='password'?'👁️':'🙈';
+}
+
+function registerForm(){
+  nav();
+  app.innerHTML=head('Créer mon compte')+`
+    <div class="auth-intro">
+      <div class="auth-icon">✨</div>
+      <h2>Rejoins MATCHIQ !</h2>
+      <p>Crée ton compte pour retrouver ton profil et préparer les classements en ligne.</p>
+    </div>
+    <div class="card auth-card">
+      <label>Ton pseudo</label>
+      <input id="authPseudo" placeholder="Ex : Génie des allumettes" maxlength="16" autocomplete="nickname">
+      <label>Ton adresse e-mail</label>
+      <input id="authEmail" type="email" placeholder="exemple@email.com" autocomplete="email">
+      <label>Ton pays</label>
+      <select id="authCountry">${countryOptions(P.country)}</select>
+      <label>Ton mot de passe</label>
+      ${passwordField('authPassword','6 caractères minimum')}
+      <button class="big" onclick="registerAccount()">CRÉER MON COMPTE</button>
+      <p id="authMessage" class="auth-message"></p>
+    </div>
+    <button class="welcome-login" onclick="loginForm()">Déjà inscrit ? Se connecter</button>`;
+}
+
+function guestForm(){
+  nav();
+  app.innerHTML=head('Mode invité')+`
+    <div class="auth-intro">
+      <div class="auth-icon">🎮</div>
+      <h2>Jouons sans compte !</h2>
+      <p>Tu peux commencer immédiatement. Ta progression sera enregistrée sur cet appareil.</p>
+    </div>
+    <div class="card auth-card">
+      <label>Choisis ton pseudo</label>
+      <input id="guestPseudo" maxlength="16" placeholder="Ton pseudo" value="${P.name==='Joueur'?'':P.name}">
+      <label>Choisis ton pays</label>
+      <select id="guestCountry">${countryOptions(P.country)}</select>
+      <button class="big" onclick="continueGuest()">COMMENCER À JOUER ▶</button>
+      <p class="auth-note">Tu pourras créer un compte plus tard depuis ton profil.</p>
+    </div>`;
+}
+
+function loginForm(){
+  nav();
+  app.innerHTML=head('Connexion')+`
+    <div class="auth-intro">
+      <div class="auth-icon">👋</div>
+      <h2>Heureux de te revoir !</h2>
+      <p>Connecte-toi pour retrouver ton compte MATCHIQ.</p>
+    </div>
+    <div class="card auth-card">
+      <label>Adresse e-mail</label>
+      <input id="loginEmail" type="email" placeholder="Ton adresse e-mail" autocomplete="email">
+      <label>Mot de passe</label>
+      ${passwordField('loginPassword','Ton mot de passe')}
+      <button class="big" onclick="loginAccount()">SE CONNECTER</button>
+      <p id="authMessage" class="auth-message"></p>
+    </div>
+    <button class="welcome-login" onclick="registerForm()">Pas encore de compte ? Créer un compte</button>`;
+}
+
+function continueGuest(){
+  const pseudo=document.getElementById('guestPseudo').value.trim();
+  const country=document.getElementById('guestCountry').value;
+  if(!pseudo){
+    alert('Choisis un pseudo pour continuer.');
+    return;
+  }
+  P.name=pseudo;
+  P.country=country;
+  sv();
+  try{localStorage.setItem('mq_guest','1')}catch(e){}
+  home();
+}
+
+// Gestion du compte depuis le profil
 async function account(){
   nav();
-  app.innerHTML=head('Compte MATCHIQ')+`
-    <div class="card">
-      <h3>Créer un compte</h3>
-      <input id="authPseudo" placeholder="Ton pseudo" maxlength="16">
-      <input id="authEmail" type="email" placeholder="Adresse e-mail">
-      <input id="authPassword" type="password" placeholder="Mot de passe (6 caractères minimum)">
-      <button onclick="registerAccount()">Créer mon compte</button>
+  const user=MQ.cloud.enabled?await MQ.cloud.getUser():null;
+
+  if(!user){
+    welcome();
+    return;
+  }
+
+  app.innerHTML=head('Mon compte')+`
+    <div class="auth-intro">
+      <div class="auth-icon">👤</div>
+      <h2>Compte connecté</h2>
+      <p>Ton compte MATCHIQ est actuellement connecté.</p>
     </div>
-    <div class="card">
-      <h3>Déjà inscrit ?</h3>
-      <input id="loginEmail" type="email" placeholder="Adresse e-mail">
-      <input id="loginPassword" type="password" placeholder="Mot de passe">
-      <button onclick="loginAccount()">Se connecter</button>
-    </div>
-    <div class="card">
-      <button onclick="home()">Retour à l'accueil</button>
-      <p id="authMessage"></p>
+    <div class="card auth-card">
+      <p><small>Adresse e-mail</small></p>
+      <b>${user.email||'Compte connecté'}</b>
+      <p><small>Pseudo</small></p>
+      <b>${P.name}</b>
+      <p><small>Pays</small></p>
+      <b>${P.country}</b>
+      <button class="big" onclick="logoutAccount()">SE DÉCONNECTER</button>
     </div>`;
 }
 
@@ -131,21 +251,39 @@ async function registerAccount(){
   const pseudo=document.getElementById('authPseudo').value.trim();
   const email=document.getElementById('authEmail').value.trim();
   const password=document.getElementById('authPassword').value;
+  const country=document.getElementById('authCountry').value;
   const msg=document.getElementById('authMessage');
 
   if(!MQ.cloud.enabled){
     msg.textContent='Connexion en ligne indisponible. Vérifie la configuration.';
     return;
   }
+
   if(!pseudo||!email||password.length<6){
-    msg.textContent='Remplis tous les champs. Mot de passe : 6 caractères minimum.';
+    msg.textContent='Remplis tous les champs. Le mot de passe doit contenir au moins 6 caractères.';
     return;
   }
 
-  msg.textContent='Création du compte...';
-  const r=await MQ.cloud.signUp(email,password,pseudo,P.country);
-  msg.textContent=r.error ? r.error.message :
-    'Compte créé ! Vérifie ta boîte mail pour confirmer ton adresse, puis connecte-toi.';
+  msg.textContent='Création de ton compte...';
+
+  const r=await MQ.cloud.signUp(email,password,pseudo,country);
+
+  if(r.error){
+    msg.textContent=r.error.message||r.error;
+    return;
+  }
+
+  P.name=pseudo;
+  P.country=country;
+  sv();
+
+  if(r.data&&r.data.session){
+    try{localStorage.removeItem('mq_guest')}catch(e){}
+    msg.textContent='Compte créé ! Bienvenue sur MATCHIQ.';
+    home();
+  }else{
+    msg.textContent='Compte créé ! Consulte ta boîte e-mail pour confirmer ton adresse, puis connecte-toi.';
+  }
 }
 
 async function loginAccount(){
@@ -153,16 +291,22 @@ async function loginAccount(){
   const password=document.getElementById('loginPassword').value;
   const msg=document.getElementById('authMessage');
 
+  if(!email||!password){
+    msg.textContent='Entre ton adresse e-mail et ton mot de passe.';
+    return;
+  }
+
   if(!MQ.cloud.enabled){
     msg.textContent='Connexion en ligne indisponible. Vérifie la configuration.';
     return;
   }
 
-  msg.textContent='Connexion...';
+  msg.textContent='Connexion en cours...';
+
   const r=await MQ.cloud.signIn(email,password);
 
   if(r.error){
-    msg.textContent=r.error.message;
+    msg.textContent=r.error.message||r.error;
     return;
   }
 
@@ -170,17 +314,55 @@ async function loginAccount(){
   const profile=result.data;
 
   if(profile){
-    P.name=profile.pseudo||P.name;
+    P.name=profile.pseudo||profile.name||P.name;
     P.av=profile.avatar||P.av;
     P.country=profile.country||P.country;
     sv();
   }
 
-  msg.textContent='Connexion réussie ! Bienvenue sur MATCHIQ.';
+  try{localStorage.removeItem('mq_guest')}catch(e){}
+  home();
 }
 
 async function logoutAccount(){
-  await MQ.cloud.signOut();
-  account();
+  const r=await MQ.cloud.signOut();
+  if(r&&r.error){
+    alert(r.error.message||r.error);
+    return;
+  }
+  welcome();
 }
-home();
+
+// ===== DÉMARRAGE AUTOMATIQUE =====
+
+async function bootMatchiq(){
+  if(MQ.cloud.enabled){
+    const user=await MQ.cloud.getUser();
+
+    if(user){
+      const result=await MQ.cloud.getProfile();
+      const profile=result.data;
+
+      if(profile){
+        P.name=profile.pseudo||profile.name||P.name;
+        P.av=profile.avatar||P.av;
+        P.country=profile.country||P.country;
+        sv();
+      }
+
+      home();
+      return;
+    }
+  }
+
+  let guest=false;
+  try{guest=localStorage.getItem('mq_guest')==='1'}catch(e){}
+
+  if(guest){
+    home();
+  }else{
+    welcome();
+  }
+}
+
+bootMatchiq();
