@@ -40,7 +40,7 @@ let musicVolume = Number(localStorage.getItem('mq_music_volume') ?? 0.65);
     const notes = [261.63,329.63,392,329.63,293.66,349.23,392,349.23];
     musicTimer = setInterval(() => {
       if(!musicOn || !ctx) return;
-      tone(notes[step % notes.length], 1.1, 'sine', 0.018 * musicVolume);
+     tone(notes[step % notes.length], 1.1, 'sine', 0.12 * musicVolume);
       step++;
     }, 1100);
   }
