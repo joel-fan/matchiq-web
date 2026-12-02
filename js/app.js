@@ -2,22 +2,31 @@
 /* ===== MATCHIQ AUDIO ENGINE ===== */
 const MQAudio = (() => {
   let ctx = null;
+  let musicGain = null;
   let musicTimer = null;
   let musicOn = true;
   let started = false;
   let step = 0;
 let musicVolume = Number(localStorage.getItem('mq_music_volume') ?? 0.65);
 
-  function init(){
-    if(!ctx){
-      const AudioContext = window.AudioContext || window.webkitAudioContext;
-      if(!AudioContext) return false;
-      ctx = new AudioContext();
-    }
-    if(ctx.state === 'suspended') ctx.resume();
-    started = true;
-    return true;
+ function init(){
+  if(!ctx){
+    const AudioContext = window.AudioContext || window.webkitAudioContext;
+    if(!AudioContext) return false;
+    ctx = new AudioContext();
   }
+
+  if(!musicGain){
+    musicGain = ctx.createGain();
+    musicGain.gain.value = musicVolume;
+    musicGain.connect(ctx.destination);
+  }
+
+  if(ctx.state === 'suspended') ctx.resume();
+
+  started = true;
+  return true;
+}
 
   function tone(freq, duration, type='sine', volume=0.08, delay=0){
     if(!init()) return;
@@ -30,7 +39,7 @@ let musicVolume = Number(localStorage.getItem('mq_music_volume') ?? 0.65);
     gain.gain.exponentialRampToValueAtTime(volume, now + 0.02);
     gain.gain.exponentialRampToValueAtTime(0.0001, now + duration);
     osc.connect(gain);
-    gain.connect(ctx.destination);
+   gain.connect(ctx.destination);
     osc.start(now);
     osc.stop(now + duration + 0.03);
   }
@@ -40,8 +49,23 @@ let musicVolume = Number(localStorage.getItem('mq_music_volume') ?? 0.65);
     const notes = [261.63,329.63,392,329.63,293.66,349.23,392,349.23];
     musicTimer = setInterval(() => {
       if(!musicOn || !ctx) return;
-     tone(notes[step % notes.length], 1.1, 'sine', 0.12 * musicVolume);
-      step++;
+    const osc = ctx.createOscillator();
+const gain = ctx.createGain();
+
+osc.type = 'sine';
+osc.frequency.value = notes[step % notes.length];
+
+gain.gain.setValueAtTime(0.0001, ctx.currentTime);
+gain.gain.exponentialRampToValueAtTime(0.12, ctx.currentTime + 0.02);
+gain.gain.exponentialRampToValueAtTime(0.0001, ctx.currentTime + 1.1);
+
+osc.connect(gain);
+gain.connect(musicGain);
+
+osc.start();
+osc.stop(ctx.currentTime + 1.13);
+
+step++;
     }, 1100);
   }
 
@@ -84,6 +108,15 @@ let musicVolume = Number(localStorage.getItem('mq_music_volume') ?? 0.65);
 
  function setVolume(value){
   musicVolume = Math.max(0, Math.min(1, Number(value) / 100));
+
+  if(musicGain && ctx){
+    musicGain.gain.setTargetAtTime(
+      musicVolume,
+      ctx.currentTime,
+      0.03
+    );
+  }
+
   localStorage.setItem('mq_music_volume', musicVolume);
 }
 
