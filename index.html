@@ -321,7 +321,56 @@ svg{
   .welcome-actions{margin-top:15px}
   .welcome-footer{margin-top:15px}
 }
+/* ===== MENU PAYS AVEC DRAPEAUX ===== */
 
+.country-picker{
+  position:relative;
+  width:100%;
+}
+
+.country-picker input{
+  width:100%;
+  cursor:text;
+}
+
+.country-results{
+  position:absolute;
+  top:100%;
+  left:0;
+  right:0;
+  max-height:230px;
+  overflow-y:auto;
+  background:#17213e;
+  border:1px solid #465477;
+  border-radius:13px;
+  box-shadow:0 12px 28px #0008;
+  z-index:1000;
+  margin-top:-5px;
+}
+
+.country-option{
+  display:flex;
+  align-items:center;
+  gap:12px;
+  padding:12px 14px;
+  color:#fff;
+  font-size:15px;
+  cursor:pointer;
+  border-bottom:1px solid #ffffff10;
+}
+
+.country-option span{
+  font-size:22px;
+  min-width:30px;
+}
+
+.country-option:active{
+  background:#293d70;
+}
+
+.country-option:last-child{
+  border-bottom:0;
+}
 </style></head><body><div id="app"></div>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script src="js/config.js"></script>
