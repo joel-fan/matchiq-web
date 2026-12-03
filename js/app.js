@@ -183,6 +183,7 @@ function home(){
     <button onclick=board()>🏆 CLASSEMENT</button>
     <button onclick=profile()>${P.av} PROFIL</button>
     <button onclick=rewards()>🎖 RÉCOMPENSES</button>
+    <button onclick=account()>👤 MON COMPTE</button>
     <button onclick=settings() style="grid-column:span 2">⚙ PARAMÈTRES</button>
   </div>`;
 }
@@ -553,14 +554,51 @@ function continueGuest(){
 }
 
 // Gestion du compte depuis le profil
+
 async function account(){
   nav();
-  const user=MQ.cloud.enabled?await MQ.cloud.getUser():null;
 
-  if(!user){
-    welcome();
-    return;
+  const user = MQ.cloud.enabled
+    ? await MQ.cloud.getUser()
+    : null;
+
+  if(user){
+    app.innerHTML=head('Mon compte')+`
+      <div class="auth-intro">
+        <div class="auth-icon">👤</div>
+        <h2>Compte connecté</h2>
+        <p>Ton compte MATCHIQ est actuellement connecté.</p>
+      </div>
+      <div class="card auth-card">
+        <p><small>Adresse e-mail</small></p>
+        <b>${user.email||'Compte connecté'}</b>
+        <p><small>Pseudo</small></p>
+        <b>${P.name}</b>
+        <p><small>Pays</small></p>
+        <b>${P.country}</b>
+        <button class="big" onclick="logoutAccount()">SE DÉCONNECTER</button>
+      </div>`;
+  }else{
+    app.innerHTML=head('Mon compte')+`
+      <div class="auth-intro">
+        <div class="auth-icon">🎮</div>
+        <h2>Mode invité</h2>
+        <p>Tu joues actuellement sans compte en ligne.</p>
+      </div>
+      <div class="card auth-card">
+        <button class="big" onclick="loginForm()">SE CONNECTER</button>
+        <button onclick="registerForm()">CRÉER UN COMPTE</button>
+        <button onclick="exitGuestMode()">QUITTER LE MODE INVITÉ</button>
+      </div>`;
   }
+}
+
+function exitGuestMode(){
+  try{
+    localStorage.removeItem('mq_guest');
+  }catch(e){}
+  welcome();
+}
 
   app.innerHTML=head('Mon compte')+`
     <div class="auth-intro">
