@@ -445,19 +445,69 @@ function countryOptions(selected='Togo'){
     `<option value="${c.name}" ${c.name===selected?'selected':''}>${c.flag} ${c.name}</option>`
   ).join('');
 }
+
+
 function countryPicker(id, selected='Togo', extra=''){
+  const current = COUNTRIES.find(c => c.name === selected)
+    || COUNTRIES.find(c => c.code === 'TG');
+
   return `
-    <input id="${id}" list="${id}List"
-      value="${selected}"
-      placeholder="Rechercher un pays..."
-      ${extra}>
-    <datalist id="${id}List">
-      ${COUNTRIES.map(c=>
-        `<option value="${c.name}" label="${c.flag} ${c.name}"></option>`
-      ).join('')}
-    </datalist>
+    <div class="country-picker" id="${id}Picker">
+      <input
+        id="${id}"
+        value="${current.name}"
+        placeholder="Rechercher un pays..."
+        autocomplete="off"
+        ${extra}
+        onfocus="showCountries('${id}')"
+        oninput="filterCountries('${id}')"
+      >
+      <div class="country-results" id="${id}Results" style="display:none">
+        ${COUNTRIES.map(c => `
+          <div class="country-option"
+            data-name="${c.name}"
+            onclick="selectCountry('${id}', '${c.name.replace(/'/g, "\\'")}')">
+            <span>${c.flag}</span> ${c.name}
+          </div>
+        `).join('')}
+      </div>
+    </div>
   `;
 }
+
+function showCountries(id){
+  const results=document.getElementById(id+'Results');
+  if(results) results.style.display='block';
+  filterCountries(id);
+}
+
+function filterCountries(id){
+  const input=document.getElementById(id);
+  const results=document.getElementById(id+'Results');
+  if(!input || !results) return;
+
+  const value=input.value.toLowerCase();
+
+  results.style.display='block';
+
+  results.querySelectorAll('.country-option').forEach(option=>{
+    option.style.display=option.dataset.name.toLowerCase().includes(value)
+      ? 'block' : 'none';
+  });
+}
+
+function selectCountry(id,name){
+  const input=document.getElementById(id);
+  const results=document.getElementById(id+'Results');
+
+  if(input){
+    input.value=name;
+    input.dispatchEvent(new Event('change',{bubbles:true}));
+  }
+
+  if(results) results.style.display='none';
+}
+
 function passwordField(id,placeholder){
   return `
     <div class="password-wrap">
