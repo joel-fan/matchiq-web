@@ -600,23 +600,7 @@ function exitGuestMode(){
   welcome();
 }
 
-  app.innerHTML=head('Mon compte')+`
-    <div class="auth-intro">
-      <div class="auth-icon">👤</div>
-      <h2>Compte connecté</h2>
-      <p>Ton compte MATCHIQ est actuellement connecté.</p>
-    </div>
-    <div class="card auth-card">
-      <p><small>Adresse e-mail</small></p>
-      <b>${user.email||'Compte connecté'}</b>
-      <p><small>Pseudo</small></p>
-      <b>${P.name}</b>
-      <p><small>Pays</small></p>
-      <b>${P.country}</b>
-      <button class="big" onclick="logoutAccount()">SE DÉCONNECTER</button>
-    </div>`;
-}
-
+ 
 async function registerAccount(){
   const pseudo=document.getElementById('authPseudo').value.trim();
   const email=document.getElementById('authEmail').value.trim();
