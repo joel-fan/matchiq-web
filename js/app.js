@@ -306,7 +306,36 @@ if(st>old)gain=(st-old)*10;if(key)P.done[key]=Math.max(old,st);else{P.daily[c.ke
 P.pts+=gain;sv();const nx=key&&key<300?`<button class=big onclick="play(${key+1})">Niveau suivant ▶</button>`:'';
 const o=document.createElement('div');o.className='ov';o.innerHTML=`<div class=card><div style="font-size:42px">🎉</div><h2 style="margin:4px">Bravo !</h2><div style="font-size:34px;color:var(--a)">${'★'.repeat(st)}${'☆'.repeat(3-st)}</div><p>+${gain} points</p>${nx}<button style="width:100%" onclick="${key?'levels()':'daily()'}">${key?'Niveaux':'Défi du jour'}</button></div>`;document.body.appendChild(o);o.querySelectorAll('button').forEach(b=>b.addEventListener('click',()=>o.remove()))}
 // ===== Profil, récompenses, classement, paramètres =====
-const COUNTRIES=['Togo','Bénin','Côte d\'Ivoire','Sénégal','Cameroun','Nigeria','Ghana','France','Autre'];
+// ===== Liste internationale des pays =====
+const COUNTRY_CODES = `
+AD AE AF AG AI AL AM AO AQ AR AS AT AU AW AX AZ
+BA BB BD BE BF BG BH BI BJ BL BM BN BO BQ BR BS BT BV BW BY BZ
+CA CC CD CF CG CH CI CK CL CM CN CO CR CU CV CW CX CY CZ
+DE DJ DK DM DO DZ EC EE EG EH ER ES ET FI FJ FK FM FO FR
+GA GB GD GE GF GG GH GI GL GM GN GP GQ GR GS GT GU GW GY
+HK HM HN HR HT HU ID IE IL IM IN IO IQ IR IS IT JE JM JO JP
+KE KG KH KI KM KN KP KR KW KY KZ LA LB LC LI LK LR LS LT LU LV LY
+MA MC MD ME MF MG MH MK ML MM MN MO MP MQ MR MS MT MU MV MW MX MY MZ
+NA NC NE NF NG NI NL NO NP NR NU NZ OM PA PE PF PG PH PK PL PM PN PR PS PT PW PY
+QA RE RO RS RU RW SA SB SC SD SE SG SH SI SJ SK SL SM SN SO SR SS ST SV SX SY SZ
+TC TD TF TG TH TJ TK TL TM TN TO TR TT TV TW TZ UA UG UM US UY UZ
+VA VC VE VG VI VN VU WF WS YE YT ZA ZM ZW
+`.trim().split(/\s+/);
+
+const REGION_NAMES = new Intl.DisplayNames(['fr'], {type:'region'});
+
+const COUNTRIES = COUNTRY_CODES
+  .map(code => ({
+    code,
+    name: REGION_NAMES.of(code),
+    flag: String.fromCodePoint(
+      ...[...code].map(c => 127397 + c.charCodeAt(0))
+    )
+  }))
+  .sort((a,b) => a.name.localeCompare(b.name,'fr'));
+
+const countryFlag = name =>
+  COUNTRIES.find(c => c.name === name)?.flag || '🌍';
 function profile(){
   nav();
   app.innerHTML=head('Profil')+`
@@ -314,9 +343,7 @@ function profile(){
     <div style="font-size:48px;text-align:center">${P.av}</div>
     <input id="nm" value="${P.name.replace(/"/g,'')}" maxlength="16"
       onchange="P.name=this.value||'Joueur';sv()">
-    <select onchange="P.country=this.value;sv()">
-      ${COUNTRIES.map(c=>`<option ${c==P.country?'selected':''}>${c}</option>`).join('')}
-    </select>
+    ${countryPicker('profileCountry',P.country,'onchange="if(COUNTRIES.some(c=>c.name===this.value)){P.country=this.value;sv()}else{this.value=P.country}"')}
     <div class="av" style="text-align:center">
       ${['🔥','🧠','⭐','🦁','🐯','🚀','🎯','👑'].map(a=>`<button onclick="P.av='${a}';sv();profile()">${a}</button>`).join('')}
     </div>
@@ -414,10 +441,22 @@ function welcome(){
 
 function countryOptions(selected='Togo'){
   return COUNTRIES.map(c=>
-    `<option value="${c}" ${c===selected?'selected':''}>${c}</option>`
+    `<option value="${c.name}" ${c.name===selected?'selected':''}>${c.flag} ${c.name}</option>`
   ).join('');
 }
-
+function countryPicker(id, selected='Togo', extra=''){
+  return `
+    <input id="${id}" list="${id}List"
+      value="${selected}"
+      placeholder="Rechercher un pays..."
+      ${extra}>
+    <datalist id="${id}List">
+      ${COUNTRIES.map(c=>
+        `<option value="${c.name}" label="${c.flag} ${c.name}"></option>`
+      ).join('')}
+    </datalist>
+  `;
+}
 function passwordField(id,placeholder){
   return `
     <div class="password-wrap">
@@ -449,7 +488,7 @@ function registerForm(){
       <label>Ton adresse e-mail</label>
       <input id="authEmail" type="email" placeholder="exemple@email.com" autocomplete="email">
       <label>Ton pays</label>
-      <select id="authCountry">${countryOptions(P.country)}</select>
+      ${countryPicker('authCountry',P.country)}
       <label>Ton mot de passe</label>
       ${passwordField('authPassword','6 caractères minimum')}
       <button class="big" onclick="registerAccount()">CRÉER MON COMPTE</button>
@@ -472,7 +511,7 @@ function guestForm(){
       <label>Choisis ton pseudo</label>
       <input id="guestPseudo" maxlength="16" placeholder="Ton pseudo" value="${P.name==='Joueur'?'':P.name}">
       <label>Choisis ton pays</label>
-      <select id="guestCountry">${countryOptions(P.country)}</select>
+      ${countryPicker('guestCountry',P.country)}
       <button class="big" onclick="continueGuest()">COMMENCER À JOUER ▶</button>
       <p class="auth-note">Tu pourras créer un compte plus tard depuis ton profil.</p>
     </div>`;
