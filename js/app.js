@@ -143,12 +143,50 @@ let atHome=0;const nav=()=>{clearInterval(tm);cur=null;sel=null;hl=[];msg='';atH
 const mk=(seed,k,po)=>{for(let i=0;i<50;i++){const t=gen(seed+i*977,k,po);if(t)return t}return 0};
 // ===== Écrans =====
 
-function home(){nav();atHome=1;const n=nextLv();app.innerHTML=`<div class=logo>MATCH<b>IQ</b></div><div class=sub>LE DÉFI DES ALLUMETTES</div><p class=tag>« 1 ALLUMETTE. 1 DÉFI. À TOI DE JOUER ! »</p>
-<button class=sm id=mqMusicToggle onclick="this.innerText=MQAudio.toggle()?'🔊 MUSIQUE ACTIVÉE':'🔇 MUSIQUE COUPÉE'">🔊 MUSIQUE ACTIVÉE</button>
-<div class=st><div><b>${n}</b>Niveau</div><div><b>${P.pts}</b>Points</div><div><b>${nd()}</b>Terminés</div><div><b>${stars()}★</b>Étoiles</div></div>
-<div class=pg style="margin:10px 0"><i style="width:${nd()/3}%"></i></div>
-<button class=big onclick="play(${n})">▶ JOUER · Niveau ${n}</button>
-<div class=grid><button onclick=levels()>🗺 NIVEAUX</button><button onclick=daily()>📅 DÉFI DU JOUR</button><button onclick=chronoMenu()>⏱ CHRONO</button><button onclick=board()>🏆 CLASSEMENT</button><button onclick=profile()>${P.av} PROFIL</button><button onclick=rewards()>🎖 RÉCOMPENSES</button><button onclick=settings() style="grid-column:span 2">⚙ PARAMÈTRES</button></div>`}
+
+function home(){
+  nav();
+  atHome=1;
+  const n=nextLv();
+
+  app.innerHTML=`
+  <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:8px">
+    <div class=logo>MATCH<b>IQ</b></div>
+    <button id=mqMusicToggle
+      onclick="this.innerText=MQAudio.toggle()?'🔊':'🔇'"
+      title="Activer ou couper la musique"
+      style="width:46px;height:46px;border-radius:50%;padding:0;font-size:21px">
+      🔊
+    </button>
+  </div>
+
+  <div class=sub>LE DÉFI DES ALLUMETTES</div>
+  <p class=tag>« 1 ALLUMETTE. 1 DÉFI. À TOI DE JOUER ! »</p>
+
+  <div class=st>
+    <div><b>${n}</b>Niveau</div>
+    <div><b>${P.pts}</b>Points</div>
+    <div><b>${nd()}</b>Terminés</div>
+    <div><b>${stars()}★</b>Étoiles</div>
+  </div>
+
+  <div class=pg style="margin:10px 0">
+    <i style="width:${nd()/3}%"></i>
+  </div>
+
+  <button class=big onclick="play(${n})">▶ JOUER · Niveau ${n}</button>
+
+  <div class=grid>
+    <button onclick=levels()>🗺 NIVEAUX</button>
+    <button onclick=daily()>📅 DÉFI DU JOUR</button>
+    <button onclick=chronoMenu()>⏱ CHRONO</button>
+    <button onclick=board()>🏆 CLASSEMENT</button>
+    <button onclick=profile()>${P.av} PROFIL</button>
+    <button onclick=rewards()>🎖 RÉCOMPENSES</button>
+    <button onclick=settings() style="grid-column:span 2">⚙ PARAMÈTRES</button>
+  </div>`;
+}
+
 
 function head(t){
   const hideBack = ['Créer mon compte','Connexion','Mode invité'].includes(t);
