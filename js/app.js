@@ -346,7 +346,20 @@ function win(){const c=cur;c.over=1;MQAudio.play('win');draw();if(c.mode=='c'){c
 const st=Math.max(1,3-c.hints);let gain=0,key=c.mode=='d'?null:c.n,old=key?P.done[key]||0:P.daily[c.key]||0;
 if(st>old)gain=(st-old)*10;if(key)P.done[key]=Math.max(old,st);else{P.daily[c.key]=Math.max(old,st);if(!old){gain+=30;const y=new Date(Date.now()-864e5).toISOString().slice(0,10);P.streak=P.last==y?P.streak+1:1;P.last=c.key}}
 P.pts+=gain;sv();const nx=key&&key<300?`<button class=big onclick="play(${key+1})">Niveau suivant ▶</button>`:'';
-const o=document.createElement('div');o.className='ov';o.innerHTML=`<div class=card><div style="font-size:42px">🎉</div><h2 style="margin:4px">Bravo !</h2><div style="font-size:34px;color:var(--a)">${'★'.repeat(st)}${'☆'.repeat(3-st)}</div><p>+${gain} points</p>${nx}<button style="width:100%" onclick="${key?'levels()':'daily()'}">${key?'Niveaux':'Défi du jour'}</button></div>`;document.body.appendChild(o);o.querySelectorAll('button').forEach(b=>b.addEventListener('click',()=>o.remove()))}
+if(key && MQ.cloud && MQ.cloud.submitResult){
+ MQ.cloud.submitResult({
+  level:key,
+  moves:c.moves,
+  hints:c.hints
+}).then(result=>{
+    if(result.error){
+      console.error('MATCHIQ score:',result.error);
+    }else{
+      console.log('MATCHIQ score enregistré:',result.data);
+    }
+  });
+}
+               const o=document.createElement('div');o.className='ov';o.innerHTML=`<div class=card><div style="font-size:42px">🎉</div><h2 style="margin:4px">Bravo !</h2><div style="font-size:34px;color:var(--a)">${'★'.repeat(st)}${'☆'.repeat(3-st)}</div><p>+${gain} points</p>${nx}<button style="width:100%" onclick="${key?'levels()':'daily()'}">${key?'Niveaux':'Défi du jour'}</button></div>`;document.body.appendChild(o);o.querySelectorAll('button').forEach(b=>b.addEventListener('click',()=>o.remove()))}
 // ===== Profil, récompenses, classement, paramètres =====
 // ===== Liste internationale des pays =====
 const COUNTRY_CODES = `
