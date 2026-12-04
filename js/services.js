@@ -144,8 +144,9 @@
   const { data, error } = await client.rpc(
     "submit_matchiq_result",
     {
-      p_level: result.level,
-      p_moves: result.moves
+     p_level: result.level,
+p_moves: result.moves,
+p_hints: result.hints
     }
   );
 
