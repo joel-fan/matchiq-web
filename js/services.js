@@ -139,8 +139,23 @@
       // Les scores seront activés après la création
       // de la fonction serveur anti-triche.
       async submitResult(result) {
-        return false;
-      },
+  if (!client) return { error: "Supabase non connecté." };
+
+  const { data, error } = await client.rpc(
+    "submit_matchiq_result",
+    {
+      p_level: result.level,
+      p_moves: result.moves
+    }
+  );
+
+  if (error) {
+    console.error("Envoi du résultat :", error);
+    return { error: error.message };
+  }
+
+  return { data };
+},
 
       // Google sera activé après la configuration
       // des liens Android et du fournisseur Google.
