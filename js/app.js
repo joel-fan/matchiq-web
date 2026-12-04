@@ -234,7 +234,7 @@ s+=`<line class="w fx" x1=256 y1=53 x2=304 y2=53 /><line class="w fx" x1=256 y1=
 app.innerHTML=`<div class=bar><button class=sm onclick=${c.mode=='c'?'endChrono()':c.mode=='d'?'daily()':'levels()'}>←</button><b>${c.title}</b><span id=tm>${c.mode=='c'?'⏱ '+Math.max(0,Math.ceil((c.end-Date.now())/1e3))+' s':''}</span></div>
 <div class=bar><span>Déplacements : <b>${c.used}/${c.k}</b></span>${c.mode=='c'?`<span>Score : <b>${c.score}</b></span>`:`<span>💡 Indices : ${c.hints}</span>`}</div>
 <svg viewBox="0 0 400 130">${s}</svg><div class=msg>${msg||'Touche une allumette, puis une place libre.'}</div>
-<div class=grid style="grid-template-columns:repeat(3,1fr)"><button onclick=undo()>↶ Annuler</button><button onclick=reset()>⟲ Reset</button>${c.mode=='c'?'<button onclick=skip()>⏭ Passer</button>':'<button onclick=hint()>💡 Indice (10)</button>'}</div>`}
+<div class=grid style="grid-template-columns:repeat(3,1fr)"><button onclick=undo()>↶ Annuler</button><button onclick=reset()>⟲ Reset</button>${c.mode=='c'?'<button onclick=skip()>⏭ Passer</button>':'<button onclick=hint()>💡 Indice (3 max)</button>'}</div>`}
 function say(m){msg=m;draw()}
 
 function tap(i){
