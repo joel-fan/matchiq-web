@@ -199,7 +199,19 @@ function head(t){
 
 function levels(w=Math.min(4,(nextLv()-1)/60|0)){nav();let h=head('Niveaux')+`<div class=grid style="grid-template-columns:repeat(5,1fr);gap:4px;margin-bottom:10px">${WN.map((x,i)=>`<button class=sm style="padding:8px 0;${i==w?'background:var(--a);color:#241400':''}" onclick=levels(${i})>M${i+1}</button>`).join('')}</div><div class=card><b>Monde ${w+1} : ${WN[w]}</b><br><small>${KS[w]} déplacement(s) · niveaux ${w*60+1}-${w*60+60}</small></div><div class=lv>`;
 for(let i=1;i<=60;i++){const n=w*60+i,d=P.done[n];h+=`<button class="${d?'d':n>nextLv()?'x':''}" ${n>nextLv()?'disabled':''} onclick=play(${n})>${n}${d?'<br>'+'★'.repeat(d):''}</button>`}app.innerHTML=h+'</div>'}
-function start(o){nav();cur={hints:0,used:0,hist:[],over:0,...o};cur.s0=cur.s;draw()}
+function start(o){
+  nav();
+  cur={
+    hints:0,
+    used:0,
+    hist:[],
+    moves:[],
+    over:0,
+    ...o
+  };
+  cur.s0=cur.s;
+  draw();
+}
 function play(n){const c=cfg(n);P.tries++;sv();start({n,mode:'l',k:c.k,s:(window.MQ_LEVELS&&MQ_LEVELS[n-1])||mk(n*7919+13,c.k,c.po),title:`Niveau ${n} · ${WN[c.w]}`})}
 const dkey=()=>new Date().toISOString().slice(0,10);
 function daily(){nav();const k=dkey(),d=P.daily[k];let seed=0;for(const ch of k)seed=seed*31+ch.charCodeAt(0);
