@@ -310,6 +310,7 @@ function skip(){
   draw();
 }
 
+
 function hint(){
   const c=cur;
   if(c.over)return;
@@ -317,21 +318,26 @@ function hint(){
   const p=solve(c.s,c.k-c.used);
   if(!p)return say('Aucune solution depuis cette position : annule un coup.');
 
-  if(c.hints<3){
-    if(P.pts<10)return say('Pas assez de points (10 requis).');
-    P.pts-=10;
-    sv();
-    c.hints++;
-  }
+  if(c.hints>=3)return say('Tu as déjà utilisé les 3 indices.');
 
-  const[i,j]=p[0],h=c.hints;
+  if(P.pts<10)return say('Pas assez de points (10 requis).');
+
+  P.pts-=10;
+  sv();
+  c.hints++;
+
+  const [i,j]=p[0];
+  const h=c.hints;
+
   hl=[];
   sel=null;
+  msg='';
 
   MQAudio.play('hint');
 
-  if(h==1)msg='Indice 1 : regarde '+where(i)+'.';
-  else if(h==2){
+  if(h==1){
+    msg='Indice 1 : regarde '+where(i)+'.';
+  }else if(h==2){
     hl=[i];
     msg='Indice 2 : cette allumette doit bouger.';
   }else{
@@ -340,6 +346,7 @@ function hint(){
   }
 
   draw();
+  say(msg);
 }
 
 function win(){const c=cur;c.over=1;MQAudio.play('win');draw();if(c.mode=='c'){c.score++;setTimeout(()=>{if(cur!==c)return;c.s=newC();c.used=0;c.hist=[];c.over=0;c.last=-1;draw()},350);return}
