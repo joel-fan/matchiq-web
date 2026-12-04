@@ -245,6 +245,8 @@ function tap(i){
   }
 
   c.hist.push(c.s);
+    if(!c.moves)c.moves=[];
+  c.moves.push([sel,i]);
   c.s^=(1<<sel)|(1<<i);
   c.used++;
   c.last=i;
@@ -264,10 +266,37 @@ function tap(i){
   draw();
 }
 
-function undo(){const c=cur;if(!c.hist.length)return;c.s=c.hist.pop();c.used--;sel=null;hl=[];c.last=-1;say('')}
-function reset(){cur.s=cur.s0;cur.used=0;cur.hist=[];sel=null;hl=[];cur.last=-1;say('')}
-function skip(){cur.s=newC();cur.used=0;cur.hist=[];draw()}
-const where=i=>i<7?'le 1er nombre':i<9?'le signe':i<16?'le 2e nombre':'le résultat';
+
+function undo(){
+  const c=cur;
+  if(!c.hist.length)return;
+  c.s=c.hist.pop();
+  c.used--;
+  if(c.moves)c.moves.pop();
+  sel=null;
+  hl=[];
+  c.last=-1;
+  say('');
+}
+
+function reset(){
+  cur.s=cur.s0;
+  cur.used=0;
+  cur.hist=[];
+  cur.moves=[];
+  sel=null;
+  hl=[];
+  cur.last=-1;
+  say('');
+}
+
+function skip(){
+  cur.s=newC();
+  cur.used=0;
+  cur.hist=[];
+  cur.moves=[];
+  draw();
+}
 
 function hint(){
   const c=cur;
