@@ -931,6 +931,11 @@ if(!progress.error && Array.isArray(progress.data)){
         console.error('Synchronisation MATCHIQ:',progress.error);
       }
 
+           if(passwordRecoveryMode){
+        resetPasswordForm();
+        return;
+      }
+
       sv();
       home();
       return;
