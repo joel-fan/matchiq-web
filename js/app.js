@@ -312,6 +312,7 @@ function skip(){
 
 
 
+
 function hint(){
   const c=cur;
   if(c.over)return;
@@ -330,19 +331,25 @@ function hint(){
   const [i,j]=p[0];
   const h=c.hints;
 
+  const zone =
+    i<7 ? 'le premier chiffre' :
+    i<9 ? 'le signe de l’opération' :
+    i<16 ? 'le deuxième chiffre' :
+    'le résultat';
+
   hl=[];
   sel=null;
 
   MQAudio.play('hint');
 
   if(h==1){
-    msg='Indice 1 : observe bien les allumettes à déplacer.';
+    msg='Indice 1 : observe '+zone+'.';
   }else if(h==2){
     hl=[i];
-    msg='Indice 2 : cette allumette doit bouger.';
+    msg='Indice 2 : cette allumette doit être déplacée.';
   }else{
     hl=[i,j];
-    msg='Indice 3 : déplace la blanche vers la zone verte.';
+    msg='Indice 3 : retire l’allumette du premier emplacement et place-la au second emplacement indiqué.';
   }
 
   say(msg);
