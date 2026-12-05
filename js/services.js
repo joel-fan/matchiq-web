@@ -103,6 +103,24 @@
           .maybeSingle();
       },
 
+      // Récupérer la progression du joueur
+      async getProgress() {
+        if (!client) {
+          return { data: null, error: "Supabase indisponible." };
+        }
+
+        const user = await this.getUser();
+        if (!user) {
+          return { data: null, error: "Non connecté." };
+        }
+
+        return await client
+          .from("level_results")
+          .select("level, stars, points")
+          .eq("user_id", user.id)
+          .order("level", { ascending: true });
+      },
+
       // Modifier son profil
       async updateProfile(changes) {
         if (!client) return { error: "Supabase indisponible." };
