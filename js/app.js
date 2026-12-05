@@ -806,11 +806,13 @@ async function logoutAccount(){
 
 // ===== DÉMARRAGE AUTOMATIQUE =====
 
+
 async function bootMatchiq(){
   if(MQ.cloud.enabled){
     const user=await MQ.cloud.getUser();
 
     if(user){
+      // Récupérer le profil
       const result=await MQ.cloud.getProfile();
       const profile=result.data;
 
@@ -818,16 +820,41 @@ async function bootMatchiq(){
         P.name=profile.pseudo||profile.name||P.name;
         P.av=profile.avatar||P.av;
         P.country=profile.country||P.country;
-        sv();
       }
 
+      // Récupérer la progression depuis Supabase
+      const progress=await MQ.cloud.getProgress();
+
+      if(!progress.error && Array.isArray(progress.data)){
+        const cloudDone={};
+
+        progress.data.forEach(row=>{
+          if(row.level>=1 && row.level<=300){
+            cloudDone[row.level]=row.stars;
+          }
+        });
+
+        // Fusionner les résultats locaux et ceux du serveur
+        Object.keys(cloudDone).forEach(level=>{
+          P.done[level]=Math.max(
+            P.done[level]||0,
+            cloudDone[level]||0
+          );
+        });
+      }else if(progress.error){
+        console.error('Synchronisation MATCHIQ:',progress.error);
+      }
+
+      sv();
       home();
       return;
     }
   }
 
   let guest=false;
-  try{guest=localStorage.getItem('mq_guest')==='1'}catch(e){}
+  try{
+    guest=localStorage.getItem('mq_guest')==='1';
+  }catch(e){}
 
   if(guest){
     home();
