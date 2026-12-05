@@ -183,7 +183,8 @@ function home(){
     <button onclick=board()>🏆 CLASSEMENT</button>
     <button onclick=profile()>${P.av} PROFIL</button>
     <button onclick=rewards()>🎖 RÉCOMPENSES</button>
-    <button onclick=account()>👤 MON COMPTE</button>
+        <button onclick=account()>👤 MON COMPTE</button>
+    <button onclick=suggestions()>💡 SUGGESTIONS</button>
     <button onclick=settings() style="grid-column:span 2">⚙ PARAMÈTRES</button>
   </div>`;
 }
