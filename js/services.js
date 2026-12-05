@@ -99,7 +99,12 @@
 
         return { data, error };
       },
+      // Détecter les événements d'authentification
+      onAuthStateChange(callback) {
+        if (!client) return null;
 
+        return client.auth.onAuthStateChange(callback);
+      },
       // Déconnexion
       async signOut() {
         if (!client) return { error: "Supabase indisponible." };
