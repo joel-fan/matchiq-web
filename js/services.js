@@ -72,7 +72,19 @@
 
         return { data, error };
       },
+      // Envoyer un email de récupération du mot de passe
+      async resetPasswordEmail(email) {
+        if (!client) {
+          return { error: "Supabase n'est pas configuré." };
+        }
 
+        const { data, error } =
+          await client.auth.resetPasswordForEmail(email, {
+            redirectTo: "https://joel-fan.github.io/matchiq-web/"
+          });
+
+        return { data, error };
+      },
       // Déconnexion
       async signOut() {
         if (!client) return { error: "Supabase indisponible." };
