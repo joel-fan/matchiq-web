@@ -636,6 +636,7 @@ function guestForm(){
 }
 
 
+
 function loginForm(){
   nav();
   app.innerHTML=head('Connexion')+`
@@ -650,6 +651,7 @@ function loginForm(){
       <input id="loginEmail" type="email" placeholder="Ton adresse e-mail" autocomplete="email">
       <label>Mot de passe</label>
       ${passwordField('loginPassword','Ton mot de passe')}
+      <button class="welcome-login" onclick="forgotPassword()">Mot de passe oublié ?</button>
       <button class="big" onclick="loginAccount()">SE CONNECTER</button>
       <p id="authMessage" class="auth-message"></p>
     </div>
