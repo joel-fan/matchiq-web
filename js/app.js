@@ -311,6 +311,7 @@ function skip(){
 }
 
 
+
 function hint(){
   const c=cur;
   if(c.over)return;
@@ -331,12 +332,11 @@ function hint(){
 
   hl=[];
   sel=null;
-  msg='';
 
   MQAudio.play('hint');
 
   if(h==1){
-    msg='Indice 1 : regarde '+where(i)+'.';
+    msg='Indice 1 : observe bien les allumettes à déplacer.';
   }else if(h==2){
     hl=[i];
     msg='Indice 2 : cette allumette doit bouger.';
@@ -345,7 +345,6 @@ function hint(){
     msg='Indice 3 : déplace la blanche vers la zone verte.';
   }
 
-  draw();
   say(msg);
 }
 
