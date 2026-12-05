@@ -824,7 +824,11 @@ async function bootMatchiq(){
 
       // Récupérer la progression depuis Supabase
       const progress=await MQ.cloud.getProgress();
-
+if(!progress.error && Array.isArray(progress.data)){
+  P.pts = progress.data.reduce((total,row)=>{
+    return total + (Number(row.points)||0);
+  },0);
+}
       if(!progress.error && Array.isArray(progress.data)){
         const cloudDone={};
 
