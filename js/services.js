@@ -85,6 +85,21 @@
 
         return { data, error };
       },
+     
+      // Définir un nouveau mot de passe
+      async updatePassword(newPassword) {
+        if (!client) {
+          return { error: "Supabase n'est pas configuré." };
+        }
+
+        const { data, error } =
+          await client.auth.updateUser({
+            password: newPassword
+          });
+
+        return { data, error };
+      },
+
       // Déconnexion
       async signOut() {
         if (!client) return { error: "Supabase indisponible." };
