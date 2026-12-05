@@ -797,6 +797,32 @@ async function loginAccount(){
   home();
 }
 
+async function forgotPassword(){
+  const email=document.getElementById('loginEmail').value.trim();
+  const msg=document.getElementById('authMessage');
+
+  if(!email){
+    msg.textContent='Entre ton adresse e-mail pour recevoir le lien.';
+    return;
+  }
+
+  if(!MQ.cloud.enabled){
+    msg.textContent='Service de récupération indisponible.';
+    return;
+  }
+
+  msg.textContent='Envoi du lien en cours...';
+
+  const r=await MQ.cloud.resetPasswordEmail(email);
+
+  if(r.error){
+    msg.textContent=r.error.message||r.error;
+    return;
+  }
+
+  msg.textContent='Un lien de récupération vient de t’être envoyé par e-mail. Vérifie ta boîte de réception.';
+}
+
 async function logoutAccount(){
   const r=await MQ.cloud.signOut();
   if(r&&r.error){
