@@ -823,6 +823,56 @@ async function forgotPassword(){
   msg.textContent='Un lien de récupération vient de t’être envoyé par e-mail. Vérifie ta boîte de réception.';
 }
 
+function resetPasswordForm(){
+  nav();
+  app.innerHTML=head('Nouveau mot de passe')+`
+    <div class="auth-intro">
+      <div class="auth-icon">🔐</div>
+      <h2>Choisis un nouveau mot de passe</h2>
+      <p>Ton nouveau mot de passe protégera ton compte MATCHIQ.</p>
+    </div>
+    <div class="card auth-card">
+      <label>Nouveau mot de passe</label>
+      ${passwordField('newPassword','Nouveau mot de passe')}
+      <label>Confirmer le mot de passe</label>
+      ${passwordField('confirmPassword','Confirme ton mot de passe')}
+      <button class="big" onclick="saveNewPassword()">ENREGISTRER</button>
+      <p id="resetMessage" class="auth-message"></p>
+    </div>`;
+}
+
+async function saveNewPassword(){
+  const password=document.getElementById('newPassword').value;
+  const confirm=document.getElementById('confirmPassword').value;
+  const msg=document.getElementById('resetMessage');
+
+  if(!password || !confirm){
+    msg.textContent='Remplis les deux champs.';
+    return;
+  }
+
+  if(password.length<6){
+    msg.textContent='Le mot de passe doit contenir au moins 6 caractères.';
+    return;
+  }
+
+  if(password!==confirm){
+    msg.textContent='Les deux mots de passe ne correspondent pas.';
+    return;
+  }
+
+  msg.textContent='Enregistrement en cours...';
+
+  const r=await MQ.cloud.updatePassword(password);
+
+  if(r.error){
+    msg.textContent=r.error.message||r.error;
+    return;
+  }
+
+  msg.innerHTML='Mot de passe modifié avec succès ! <button class="big" onclick="loginForm()">SE CONNECTER</button>';
+}
+
 async function logoutAccount(){
   const r=await MQ.cloud.signOut();
   if(r&&r.error){
@@ -836,6 +886,10 @@ async function logoutAccount(){
 
 
 async function bootMatchiq(){
+   if(passwordRecoveryMode){
+    resetPasswordForm();
+    return;
+  }
   if(MQ.cloud.enabled){
     const user=await MQ.cloud.getUser();
 
@@ -894,5 +948,14 @@ if(!progress.error && Array.isArray(progress.data)){
     welcome();
   }
 }
+let passwordRecoveryMode = false;
 
+if(MQ.cloud.enabled && MQ.cloud.onAuthStateChange){
+  MQ.cloud.onAuthStateChange((event)=>{
+    if(event==='PASSWORD_RECOVERY'){
+      passwordRecoveryMode=true;
+      resetPasswordForm();
+    }
+  });
+}
 bootMatchiq();
