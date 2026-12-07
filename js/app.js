@@ -968,11 +968,14 @@ async function sendSuggestion(){
   button.disabled=false;
   button.textContent="📩 ENVOYER MA SUGGESTION";
 
-  if(result.error){
-    status.textContent="Échec de l'envoi. Réessaie dans quelques instants.";
-    console.error("Suggestion MATCHIQ :",result.error);
-    return;
-  }
+ if(result.error){
+  const detail = result.error.text || result.error.message || String(result.error);
+
+  status.textContent="Erreur EmailJS : "+detail;
+
+  console.error("Suggestion MATCHIQ :",result.error);
+  return;
+}
 
   status.textContent="✅ Merci ! Ta suggestion a bien été envoyée.";
   document.getElementById('suggestionMessage').value='';
