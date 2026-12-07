@@ -45,7 +45,7 @@
 
         try {
           const data = await window.emailjs.send(
-            "service-R1HQMBU",
+           "service_r1hqmbe",
             "template_63pykyo",
             params,
             {
