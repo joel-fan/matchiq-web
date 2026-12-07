@@ -34,7 +34,33 @@
       showInterstitial: async () => false,
       showRewarded: async () => false
     },
+    // Service d'envoi des suggestions par e-mail
+    email: {
+      enabled: true,
 
+      async sendSuggestion(params) {
+        if (!window.emailjs) {
+          return { error: "Service EmailJS indisponible." };
+        }
+
+        try {
+          const data = await window.emailjs.send(
+            "service-R1HQMBU",
+            "template_63pykyo",
+            params,
+            {
+              publicKey: "psRsgYcxkF0nUYpWc"
+            }
+          );
+
+          return { data, error: null };
+
+        } catch (error) {
+          console.error("MATCHIQ EmailJS :", error);
+          return { data: null, error };
+        }
+      }
+    },
     cloud: {
       enabled: cloudOn,
 
