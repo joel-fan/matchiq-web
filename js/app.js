@@ -883,6 +883,101 @@ async function logoutAccount(){
   welcome();
 }
 
+// ===== SUGGESTIONS DES JOUEURS =====
+
+function suggestions(){
+  nav();
+
+  app.innerHTML=`
+    <div class="bar">
+      <button class="sm" onclick="home()">⬅ RETOUR</button>
+      <b>💡 SUGGESTIONS</b>
+    </div>
+
+    <div class="card">
+      <h2 style="text-align:center;color:var(--a)">
+        AIDE-NOUS À AMÉLIORER MATCHIQ !
+      </h2>
+
+      <p style="text-align:center;color:var(--m)">
+        Une idée, une amélioration ou un problème à signaler ?
+        Ton avis nous intéresse !
+      </p>
+
+      <p><b>👤 Joueur :</b> <span id="suggestionPlayer"></span></p>
+      <p><b>🌍 Pays :</b> <span id="suggestionCountry"></span></p>
+
+      <label for="suggestionType">Type de suggestion</label>
+      <select id="suggestionType">
+        <option value="Idée d'amélioration">💡 Idée d'amélioration</option>
+        <option value="Nouveau niveau ou fonctionnalité">🎮 Nouveau niveau ou fonctionnalité</option>
+        <option value="Problème technique">⚠️ Problème technique</option>
+        <option value="Autre">📝 Autre</option>
+      </select>
+
+      <label for="suggestionMessage">Ton message</label>
+      <textarea id="suggestionMessage"
+        maxlength="1500"
+        rows="6"
+        placeholder="Écris ta suggestion ici..."
+        style="width:100%;box-sizing:border-box;padding:12px;border-radius:10px;margin-top:8px;font:inherit">
+      </textarea>
+
+      <div id="suggestionStatus" class="msg"></div>
+
+      <button class="big" id="suggestionSendButton"
+        onclick="sendSuggestion()">
+        📩 ENVOYER MA SUGGESTION
+      </button>
+    </div>
+  `;
+
+  document.getElementById('suggestionPlayer').textContent=P.name||'Joueur';
+  document.getElementById('suggestionCountry').textContent=P.country||'Non renseigné';
+}
+
+// Envoyer la suggestion par e-mail
+async function sendSuggestion(){
+  const type=document.getElementById('suggestionType').value;
+  const message=document.getElementById('suggestionMessage').value.trim();
+  const status=document.getElementById('suggestionStatus');
+  const button=document.getElementById('suggestionSendButton');
+
+  if(!message){
+    status.textContent="Écris d'abord ta suggestion.";
+    return;
+  }
+
+  if(!MQ.email || !MQ.email.enabled){
+    status.textContent="Le service d'envoi est indisponible.";
+    return;
+  }
+
+  button.disabled=true;
+  button.textContent="ENVOI EN COURS...";
+  status.textContent="Envoi de ta suggestion...";
+
+  const result=await MQ.email.sendSuggestion({
+    player_name:P.name||'Joueur',
+    player_country:P.country||'Non renseigné',
+    suggestion_type:type,
+    message:message,
+    time:new Date().toLocaleString('fr-FR')
+  });
+
+  button.disabled=false;
+  button.textContent="📩 ENVOYER MA SUGGESTION";
+
+  if(result.error){
+    status.textContent="Échec de l'envoi. Réessaie dans quelques instants.";
+    console.error("Suggestion MATCHIQ :",result.error);
+    return;
+  }
+
+  status.textContent="✅ Merci ! Ta suggestion a bien été envoyée.";
+  document.getElementById('suggestionMessage').value='';
+}
+
 // ===== DÉMARRAGE AUTOMATIQUE =====
 
 
